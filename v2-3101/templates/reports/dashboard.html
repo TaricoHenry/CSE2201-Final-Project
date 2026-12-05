@@ -1,0 +1,360 @@
+<!-- Zakariya Bacchus
+    Summary: Registration and capacity report shared by organizers (own events) and admins (all events) with filters and CSV export.
+    Note: Carries active GET filters into the CSV link; CSV omits WhatsApp numbers and private guest links, and counts reflect stored RSVPs only.-->
+<!--pulling in base.html for the shared header, nav bar and footer-->
+{% extends 'base.html' %}
+<!--main content block dropped into base.html-->
+{% block content %}
+    <!--wide page container for filters, summary cards and the breakdown table-->
+    <div class="container page-space">
+        <!--top header row with title on the left and CSV export button on the right-->
+        <div class="section-heading">
+            <!--title group-->
+            <div>
+                <!--label changes depending on whether an admin or an organizer opened this page-->
+                <p class="eyebrow">
+                    <!--admins see PLATFORM REPORTS-->
+                    {% if user.is_staff %}
+                        <!--admin prefix-->
+                        PLATFORM
+                    <!--organizers see ORGANIZER REPORTS-->
+                    {% else %}
+                        <!--organizer prefix-->
+                        ORGANIZER
+                    <!--end staff check-->
+                    {% endif %}
+                    <!--shared suffix-->
+                    REPORTS
+                <!--end eyebrow-->
+                </p>
+                <!--main page heading-->
+                <h1>
+                    <!--heading text-->
+                    Registration reports
+                <!--end heading-->
+                </h1>
+                <!--clear note that these counts show stored RSVP bookings, not actual door check-ins-->
+                <p class="lead">
+                    <!--lead text-->
+                    Current RSVP records and capacity. These figures do not measure attendance.
+                <!--end lead-->
+                </p>
+            <!--end title group-->
+            </div>
+            <!--passes the active GET filters in export_query so the CSV matches the table shown below-->
+            <a class="button" href="{% url 'export_csv' %}?{{ export_query }}">
+                <!--button label-->
+                Download filtered CSV
+            <!--end csv link-->
+            </a>
+        <!--end section heading-->
+        </div>
+        <!--the same GET query parameters used here get passed into the CSV download link above-->
+        <!--filter bar for narrowing the report by keyword, category, status, or date range-->
+        <form method="get" class="filters">
+            <!--keyword search input-->
+            <div class="search-field">
+                <!--label linked to search input-->
+                <label for="report-search">
+                    <!--label text-->
+                    Event search
+                <!--end label-->
+                </label>
+                <!--keeps the current search query filled in after filtering-->
+                <input id="report-search" name="q" value="{{ request.GET.q }}">
+            <!--end search field-->
+            </div>
+            <!--category filter dropdown-->
+            <div>
+                <!--label linked to category select-->
+                <label for="report-category">
+                    <!--label text-->
+                    Category
+                <!--end label-->
+                </label>
+                <!--category select box-->
+                <select id="report-category" name="category">
+                    <!--default option for all categories-->
+                    <option value="">
+                        <!--option text-->
+                        All categories
+                    <!--end option-->
+                    </option>
+                    <!--loop through categories from the view-->
+                    {% for category in categories %}
+                        <!--keep selected category chosen after reload-->
+                        <option value="{{ category.pk }}" {% if request.GET.category == category.pk|stringformat:'s' %}selected{% endif %}>
+                            <!--category name-->
+                            {{ category.name }}
+                        <!--end option-->
+                        </option>
+                    <!--end category loop-->
+                    {% endfor %}
+                <!--end category select-->
+                </select>
+            <!--end category wrapper-->
+            </div>
+            <!--workflow status filter dropdown-->
+            <div>
+                <!--label linked to status select-->
+                <label for="report-status">
+                    <!--label text-->
+                    Status
+                <!--end label-->
+                </label>
+                <!--status select box-->
+                <select id="report-status" name="status">
+                    <!--default option for all statuses-->
+                    <option value="">
+                        <!--option text-->
+                        All statuses
+                    <!--end option-->
+                    </option>
+                    <!--loop through (value, label) pairs for each event status-->
+                    {% for value,label in statuses %}
+                        <!--keep selected status chosen after reload-->
+                        <option value="{{ value }}" {% if request.GET.status == value %}selected{% endif %}>
+                            <!--status label-->
+                            {{ label }}
+                        <!--end option-->
+                        </option>
+                    <!--end status loop-->
+                    {% endfor %}
+                <!--end status select-->
+                </select>
+            <!--end status wrapper-->
+            </div>
+            <!--start date filter-->
+            <div>
+                <!--label linked to from-date picker-->
+                <label for="report-from">
+                    <!--label text-->
+                    From
+                <!--end label-->
+                </label>
+                <!--date picker keeping current from value-->
+                <input id="report-from" type="date" name="from" value="{{ request.GET.from }}">
+            <!--end from wrapper-->
+            </div>
+            <!--end date filter-->
+            <div>
+                <!--label linked to to-date picker-->
+                <label for="report-to">
+                    <!--label text-->
+                    To
+                <!--end label-->
+                </label>
+                <!--date picker keeping current to value-->
+                <input id="report-to" type="date" name="to" value="{{ request.GET.to }}">
+            <!--end to wrapper-->
+            </div>
+            <!--submit filters button-->
+            <button class="button" type="submit">
+                <!--button label-->
+                Apply
+            <!--end apply button-->
+            </button>
+        <!--end filter form-->
+        </form>
+        <!--summary totals calculated over the currently filtered events-->
+        <div class="stat-grid">
+            <!--stat 1: how many events matched the filters-->
+            <div class="stat">
+                <!--stat label-->
+                <span>
+                    <!--label text-->
+                    Events in view
+                <!--end span-->
+                </span>
+                <!--count-->
+                <strong>
+                    <!--number of events in the table below-->
+                    {{ events|length }}
+                <!--end strong-->
+                </strong>
+            <!--end stat 1-->
+            </div>
+            <!--stat 2: total stored RSVPs across those events-->
+            <div class="stat">
+                <!--stat label-->
+                <span>
+                    <!--label text-->
+                    Stored RSVPs
+                <!--end span-->
+                </span>
+                <!--count-->
+                <strong>
+                    <!--total RSVPs-->
+                    {{ total_rsvps }}
+                <!--end strong-->
+                </strong>
+            <!--end stat 2-->
+            </div>
+            <!--stat 3: how many of those RSVPs came from guests without accounts-->
+            <div class="stat">
+                <!--stat label-->
+                <span>
+                    <!--label text-->
+                    Guest RSVPs
+                <!--end span-->
+                </span>
+                <!--count-->
+                <strong>
+                    <!--total guest RSVPs-->
+                    {{ guest_total }}
+                <!--end strong-->
+                </strong>
+            <!--end stat 3-->
+            </div>
+            <!--stat 4: combined seat capacity across the filtered events-->
+            <div class="stat">
+                <!--stat label-->
+                <span>
+                    <!--label text-->
+                    Total capacity
+                <!--end span-->
+                </span>
+                <!--count-->
+                <strong>
+                    <!--sum of event capacities-->
+                    {{ total_capacity }}
+                <!--end strong-->
+                </strong>
+            <!--end stat 4-->
+            </div>
+        <!--end stat grid-->
+        </div>
+        <!--scrollable table wrapper for smaller screens-->
+        <div class="panel table-wrap">
+            <!--per-event capacity and registration breakdown table-->
+            <table>
+                <!--column headers-->
+                <thead>
+                    <!--header row-->
+                    <tr>
+                        <!--event title column-->
+                        <th>
+                            <!--column title-->
+                            Event
+                        <!--end th-->
+                        </th>
+                        <!--event status column-->
+                        <th>
+                            <!--column title-->
+                            Status
+                        <!--end th-->
+                        </th>
+                        <!--booked vs capacity column-->
+                        <th>
+                            <!--column title-->
+                            RSVPs
+                        <!--end th-->
+                        </th>
+                        <!--guest vs logged-in account split column-->
+                        <th>
+                            <!--column title-->
+                            Guests / accounts
+                        <!--end th-->
+                        </th>
+                        <!--seats still open column-->
+                        <th>
+                            <!--column title-->
+                            Remaining
+                        <!--end th-->
+                        </th>
+                        <!--percentage filled bar column-->
+                        <th>
+                            <!--column title-->
+                            Utilization
+                        <!--end th-->
+                        </th>
+                    <!--end header row-->
+                    </tr>
+                <!--end thead-->
+                </thead>
+                <!--table body with one row per filtered event-->
+                <tbody>
+                    <!--loop through the authorized events matching the filters-->
+                    {% for event in events %}
+                        <!--one event report row-->
+                        <tr>
+                            <!--clickable event title linking to its registrants list-->
+                            <td>
+                                <!--open registrant list for this event-->
+                                <a href="{% url 'registrants' event.pk %}">
+                                    <!--event title-->
+                                    {{ event.title }}
+                                <!--end link-->
+                                </a>
+                            <!--end event cell-->
+                            </td>
+                            <!--status cell-->
+                            <td>
+                                <!--readable status label-->
+                                {{ event.get_status_display }}
+                            <!--end status cell-->
+                            </td>
+                            <!--RSVPs out of total capacity-->
+                            <td>
+                                <!--booked count vs capacity-->
+                                {{ event.rsvp_total }} / {{ event.capacity }}
+                            <!--end rsvp cell-->
+                            </td>
+                            <!--guest vs signed-in account RSVP breakdown-->
+                            <td>
+                                <!--guest count / account count-->
+                                {{ event.guest_total }} / {{ event.account_total }}
+                            <!--end split cell-->
+                            </td>
+                            <!--remaining seats cell-->
+                            <td>
+                                <!--seats left-->
+                                {{ event.seats_left }}
+                            <!--end remaining cell-->
+                            </td>
+                            <!--visual occupancy bar + percentage-->
+                            <td>
+                                <!--outer track for the green progress bar-->
+                                <div class="capacity-bar">
+                                    <!--inner bar sized dynamically by the occupancy percentage-->
+                                    <span style="width: {{ event.occupancy }}%">
+                                    <!--end bar fill-->
+                                    </span>
+                                <!--end capacity bar-->
+                                </div>
+                                <!--percentage number-->
+                                {{ event.occupancy }}%
+                            <!--end utilization cell-->
+                            </td>
+                        <!--end event row-->
+                        </tr>
+                    <!--shown when no events match the current filters-->
+                    {% empty %}
+                        <!--empty state row spanning all 6 columns-->
+                        <tr>
+                            <!--full-width message cell-->
+                            <td colspan="6">
+                                <!--empty message-->
+                                No events match these filters.
+                            <!--end td-->
+                            </td>
+                        <!--end empty row-->
+                        </tr>
+                    <!--end events loop-->
+                    {% endfor %}
+                <!--end tbody-->
+                </tbody>
+            <!--end table-->
+            </table>
+        <!--end table wrapper-->
+        </div>
+        <!--privacy reminder explaining what gets included or left out of the CSV download-->
+        <p class="help-text">
+            <!--privacy/scope note-->
+            CSV includes authorized stored email snapshots. WhatsApp numbers and private management links are omitted. Permanently deleted RSVPs are not counted.
+        <!--end help text-->
+        </p>
+    <!--end container-->
+    </div>
+<!--end content block-->
+{% endblock %}

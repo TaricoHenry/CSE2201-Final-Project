@@ -1,0 +1,37 @@
+<!-- Zakariya Bacchus
+    Summary: 404 page-not-found error template extending base.html.
+    Note: Covers bad URLs, deleted RSVPs, and draft or pending events that are hidden from public view.-->
+<!--pulling in base.html so it still has our main header, nav bar and footer-->
+{% extends 'base.html' %}
+<!--main content block that drops into base.html-->
+{% block content %}
+    <!--keeping the message in a narrower centered column-->
+    <div class="container narrow page-space">
+        <!--small label showing the HTTP 404 status-->
+        <p class="eyebrow">
+            <!--static status text-->
+            404 · PAGE NOT FOUND
+        <!--end eyebrow-->
+        </p>
+        <!--main heading for the missing page-->
+        <h1>
+            <!--friendly wording instead of Django's default 404 page-->
+            We couldn't find that page.
+        <!--end heading-->
+        </h1>
+        <!--listing the most common reasons someone hits a 404 here-->
+        <p class="lead">
+            <!--covers typos, deleted RSVPs, and draft/pending events that aren't public yet-->
+            The link may be incorrect, the RSVP may have been deleted, or the event may not be publicly available.
+        <!--end explanation-->
+        </p>
+        <!--button to send the user back to the public event catalog-->
+        <a class="button" href="{% url 'catalog' %}">
+            <!--button label-->
+            Discover events
+        <!--end link-->
+        </a>
+    <!--end container-->
+    </div>
+<!--end content block-->
+{% endblock %}

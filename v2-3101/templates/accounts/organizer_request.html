@@ -1,0 +1,106 @@
+<!-- Zakariya Bacchus
+    Summary: Lets signed-in attendees apply for organizer access and view the status and review notes of their past requests.
+    Note: Submitting a request only creates a pending application; an admin must approve it before organizer tools unlock.-->
+<!--pulling in base.html for the shared header, nav bar and footer-->
+{% extends 'base.html' %}
+<!--main content block dropped into base.html-->
+{% block content %}
+    <!--narrow centered wrapper for the request form and history list-->
+    <div class="container narrow page-space">
+        <!--small label above the heading-->
+        <p class="eyebrow">
+            <!--eyebrow text-->
+            BRING CAMPUS TOGETHER
+        <!--end eyebrow-->
+        </p>
+        <!--main page heading-->
+        <h1>
+            <!--heading text-->
+            Become an organizer
+        <!--end heading-->
+        </h1>
+        <!--explaining that an admin still has to approve the request before organizer access turns on-->
+        <p class="lead">
+            <!--intro text-->
+            Tell us what you plan to organize. An administrator will review your request.
+        <!--end intro text-->
+        </p>
+        <!--submitting this form just creates a pending request; it does not make the user an organizer right away-->
+        <!--only show the application form if this user isn't already an approved organizer-->
+        {% if not user.is_organizer %}
+            <!--sending the organizer request via POST-->
+            <form method="post" class="panel form-panel">
+                <!--hidden CSRF security token Django requires on POST forms-->
+                {% csrf_token %}
+                <!--pulling in the shared field layout for the reason textarea and any validation errors-->
+                {% include 'includes/fields.html' %}
+                <!--submit button for the application-->
+                <button class="button" type="submit">
+                    <!--button label-->
+                    Submit request
+                <!--end button-->
+                </button>
+            <!--end request form-->
+            </form>
+        <!--end organizer check-->
+        {% endif %}
+        <!--section showing any requests this user has already sent-->
+        <h2>
+            <!--section heading-->
+            Your requests
+        <!--end section heading-->
+        </h2>
+        <!--loop through this user's organizer applications-->
+        {% for application in applications %}
+            <!--compact white card for each past/pending request-->
+            <article class="panel compact">
+                <!--status pill showing Pending, Approved, or Rejected-->
+                <span class="badge">
+                    <!--get_status_display converts the stored status code into its readable label-->
+                    {{ application.get_status_display }}
+                <!--end badge-->
+                </span>
+                <!--the reason the user wrote when applying-->
+                <p>
+                    <!--display the application reason-->
+                    {{ application.reason }}
+                <!--end reason-->
+                </p>
+                <!--only show admin review notes if the reviewer actually left a comment-->
+                {% if application.review_notes %}
+                    <!--admin's review note paragraph-->
+                    <p>
+                        <!--bold label-->
+                        <strong>
+                            <!--label text-->
+                            Review:
+                        <!--end strong-->
+                        </strong>
+                        <!--decision notes left by the administrator-->
+                        {{ application.review_notes }}
+                    <!--end review note-->
+                    </p>
+                <!--end review notes check-->
+                {% endif %}
+                <!--timestamp showing when the request was submitted-->
+                <small>
+                    <!--format the datetime nicely for display-->
+                    {{ application.created_at|date:'j M Y, g:i a' }}
+                <!--end timestamp-->
+                </small>
+            <!--end request card-->
+            </article>
+        <!--shown when this user hasn't submitted any organizer requests yet-->
+        {% empty %}
+            <!--empty state message-->
+            <p>
+                <!--message text-->
+                No requests yet.
+            <!--end empty paragraph-->
+            </p>
+        <!--end applications loop-->
+        {% endfor %}
+    <!--end container-->
+    </div>
+<!--end content block-->
+{% endblock %}

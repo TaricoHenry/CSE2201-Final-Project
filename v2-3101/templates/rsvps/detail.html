@@ -1,0 +1,253 @@
+<!-- Zakariya Bacchus
+    Summary: RSVP confirmation and management screen showing booking details, optional UUID-only QR preview, and edit/print/delete actions.
+    Note: Guests see their private management link only when presenting the secret token; name-only guest bookings cannot be recovered if lost.-->
+<!--pulling in base.html for the shared header, nav bar and footer-->
+{% extends 'base.html' %}
+<!--main content block dropped into base.html-->
+{% block content %}
+    <!--narrow centered container for the confirmation card-->
+    <div class="container narrow page-space">
+        <!--simple checkmark badge at the top (hidden from screen readers)-->
+        <div class="confirmation-mark" aria-hidden="true">
+            <!--checkmark symbol-->
+            ✓
+        <!--end checkmark-->
+        </div>
+        <!--small uppercase label above the heading-->
+        <p class="eyebrow">
+            <!--eyebrow text-->
+            YOUR RESERVATION
+        <!--end eyebrow-->
+        </p>
+        <!--main page heading-->
+        <h1>
+            <!--heading text-->
+            RSVP confirmation
+        <!--end heading-->
+        </h1>
+        <!--shows which event this booking is for-->
+        <p class="lead">
+            <!--event title-->
+            {{ rsvp.event.title }}
+        <!--end lead-->
+        </p>
+        <!--only show the private-link box to guests (logged-in users just use My RSVPs instead)-->
+        <!--the secret token in management_url is never stored in plain text on the server, so this is the guest's only copy-->
+        {% if is_guest %}
+            <!--highlighted notice box reminding guests to save their link-->
+            <section class="notice">
+                <!--section heading-->
+                <h2>
+                    <!--heading text-->
+                    Save your private link
+                <!--end heading-->
+                </h2>
+                <!--warning that anyone holding this URL can edit or cancel this RSVP-->
+                <p>
+                    <!--instruction text-->
+                    Bookmark this page or copy the link below. Anyone with this link can manage your RSVP, so keep it private.
+                <!--end instruction-->
+                </p>
+                <!--label linked to the read-only URL box-->
+                <label for="management-link">
+                    <!--label text-->
+                    Your private management link
+                <!--end label-->
+                </label>
+                <!--readonly input holding the full private URL so it's easy to select and copy-->
+                <input id="management-link" readonly value="{{ management_url }}">
+                <!--portal.js listens to #copy-link and copies #management-link to the clipboard-->
+                <button class="button secondary button-small" type="button" id="copy-link">
+                    <!--button label-->
+                    Copy private link
+                <!--end copy button-->
+                </button>
+                <!--portal.js writes "Copied" here for instant feedback-->
+                <span id="copy-result" role="status">
+                <!--end copy status-->
+                </span>
+                <!--honest note explaining we can't look up lost name-only guest links-->
+                <p>
+                    <!--bold label-->
+                    <strong>
+                        <!--label text-->
+                        Lost-link limit:
+                    <!--end strong-->
+                    </strong>
+                    <!--explanation text-->
+                    We cannot recover a name-only guest booking using a name alone.
+                <!--end lost-link paragraph-->
+                </p>
+            <!--end guest link section-->
+            </section>
+        <!--end guest check-->
+        {% endif %}
+        <!--main white confirmation card with RSVP details, QR ticket, and action buttons-->
+        <section class="panel spaced">
+            <!--shows the event's current status so the attendee sees right away if it got cancelled-->
+            <span class="badge">
+                <!--readable event status-->
+                {{ rsvp.event.get_status_display }}
+            <!--end badge-->
+            </span>
+            <!--extra red notice if the organizer cancelled the event after the RSVP was made-->
+            {% if rsvp.event.status == 'CANCELLED' %}
+                <!--cancellation warning-->
+                <p class="error-summary">
+                    <!--warning text-->
+                    The organizer has cancelled this event. Your RSVP is retained for your reference.
+                <!--end cancellation warning-->
+                </p>
+            <!--end cancelled check-->
+            {% endif %}
+            <!--key-value list of this reservation's saved details-->
+            <dl class="detail-list">
+                <!--attendee name label-->
+                <dt>
+                    <!--label text-->
+                    Name
+                <!--end dt-->
+                </dt>
+                <!--attendee name value-->
+                <dd>
+                    <!--name stored on this RSVP-->
+                    {{ rsvp.attendee_name }}
+                <!--end dd-->
+                </dd>
+                <!--event time label-->
+                <dt>
+                    <!--label text-->
+                    When
+                <!--end dt-->
+                </dt>
+                <!--event start datetime-->
+                <dd>
+                    <!--formatted start time-->
+                    {{ rsvp.event.starts_at|date:'j M Y, g:i a' }}
+                <!--end dd-->
+                </dd>
+                <!--venue label-->
+                <dt>
+                    <!--label text-->
+                    Where
+                <!--end dt-->
+                </dt>
+                <!--event venue-->
+                <dd>
+                    <!--venue text-->
+                    {{ rsvp.event.venue }}
+                <!--end dd-->
+                </dd>
+                <!--RSVP UUID label-->
+                <dt>
+                    <!--label text-->
+                    RSVP reference
+                <!--end dt-->
+                </dt>
+                <!--break-word keeps long UUIDs from overflowing on narrow phone screens-->
+                <dd class="break-word">
+                    <!--public UUID reference only; knowing the UUID by itself doesn't grant edit/delete access-->
+                    {{ rsvp.pk }}
+                <!--end dd-->
+                </dd>
+                <!--only show the email row if this RSVP actually captured an email-->
+                {% if rsvp.email_snapshot %}
+                    <!--email label-->
+                    <dt>
+                        <!--label text-->
+                        Collected email
+                    <!--end dt-->
+                    </dt>
+                    <!--email value-->
+                    <dd>
+                        <!--saved email snapshot-->
+                        {{ rsvp.email_snapshot }}
+                    <!--end dd-->
+                    </dd>
+                <!--end email check-->
+                {% endif %}
+                <!--only show WhatsApp and preference rows if this RSVP actually captured a WhatsApp number-->
+                {% if rsvp.whatsapp_e164 %}
+                    <!--WhatsApp number label-->
+                    <dt>
+                        <!--label text-->
+                        WhatsApp number
+                    <!--end dt-->
+                    </dt>
+                    <!--WhatsApp number value-->
+                    <dd>
+                        <!--normalized phone number-->
+                        {{ rsvp.whatsapp_e164 }}
+                    <!--end dd-->
+                    </dd>
+                    <!--update preference label-->
+                    <dt>
+                        <!--label text-->
+                        Requested update preference
+                    <!--end dt-->
+                    </dt>
+                    <!--shows Yes/No plus-->
+                    <dd>
+                        <!--Yes/No from checkbox plus disabled notice-->
+                        {{ rsvp.whatsapp_checkbox_submitted|yesno:'Yes,No' }} · live messaging disabled
+                    <!--end dd-->
+                    </dd>
+                <!--end whatsapp check-->
+                {% endif %}
+            <!--end detail list-->
+            </dl>
+            <!--only show the QR code image if QR confirmation is enabled for this event-->
+            {% if rsvp.event.qr_confirmation_enabled %}
+                <!--the QR encodes only the RSVP UUID (no private token); the image route still checks ownership-->
+                <!--?inline=1 tells the view to display the PNG inline instead of forcing a file download-->
+                <img class="qr-preview" src="{{ qr_url }}?inline=1" alt="QR confirmation containing RSVP reference {{ rsvp.pk }}" width="220" height="220">
+            <!--end qr image check-->
+            {% endif %}
+            <!--action buttons at the bottom; no-print hides them when printing the confirmation-->
+            <div class="actions no-print">
+                <!--QR download button if enabled-->
+                {% if rsvp.event.qr_confirmation_enabled %}
+                    <!--hits qr_url without ?inline=1 so the browser downloads the PNG-->
+                    <a class="button" href="{{ qr_url }}">
+                        <!--button label-->
+                        Download QR
+                    <!--end download qr link-->
+                    </a>
+                <!--end qr button check-->
+                {% endif %}
+                <!--link to edit attendee name or captured contact details-->
+                <a class="button secondary" href="{{ edit_url }}">
+                    <!--button label-->
+                    Update details
+                <!--end edit link-->
+                </a>
+                <!--portal.js hooks #print-confirmation to open window.print()-->
+                <button class="button secondary" id="print-confirmation" type="button">
+                    <!--button label-->
+                    Print confirmation
+                <!--end print button-->
+                </button>
+                <!--goes to a confirmation page first so clicking this by mistake won't immediately delete the RSVP-->
+                <a class="danger-link" href="{{ delete_url }}">
+                    <!--link label-->
+                    Delete RSVP
+                <!--end delete link-->
+                </a>
+            <!--end actions-->
+            </div>
+        <!--end confirmation panel-->
+        </section>
+        <!--extra note clarifying what the QR code contains-->
+        {% if rsvp.event.qr_confirmation_enabled %}
+            <!--security note under the card-->
+            <p class="help-text">
+                <!--reassuring guests that scanning the QR doesn't expose their private management link-->
+                Your QR contains your RSVP reference only. It does not grant access to your private details or manage your booking.
+            <!--end help text-->
+            </p>
+        <!--end qr note check-->
+        {% endif %}
+    <!--end container-->
+    </div>
+<!--end content block-->
+{% endblock %}

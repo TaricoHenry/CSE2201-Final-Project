@@ -1,0 +1,130 @@
+<!-- Zakariya Bacchus
+    Summary: Organizer studio form for creating drafts or editing events alongside a live RSVP form preview panel.
+    Note: portal.js updates the preview dynamically, while Django enforces validation on submit; published owner edits take effect immediately.-->
+<!--pulling in base.html for the shared header, nav bar and footer-->
+{% extends 'base.html' %}
+<!--main content block dropped into base.html-->
+{% block content %}
+    <!--main page container-->
+    <div class="container page-space">
+        <!--small uppercase label above the heading-->
+        <p class="eyebrow">
+            <!--eyebrow text-->
+            ORGANIZER STUDIO
+        <!--end eyebrow-->
+        </p>
+        <!--page heading changes depending on whether we're editing an existing event or making a new one-->
+        <h1>
+            <!--if event exists in context, we're editing-->
+            {% if event %}
+                <!--edit heading-->
+                Edit your event
+            <!--otherwise we're creating a brand new event-->
+            {% else %}
+                <!--create heading-->
+                Create an event
+            <!--end event check-->
+            {% endif %}
+        <!--end heading-->
+        </h1>
+        <!--explaining the approval workflow: first publication needs admin review, later edits to published events go live right away-->
+        <p class="lead">
+            <!--workflow note-->
+            Save a draft, preview the RSVP form, then submit for initial approval. Published edits go live immediately.
+        <!--end lead-->
+        </p>
+        <!--two-column grid: real event form on the left, live RSVP preview on the right-->
+        <div class="detail-grid">
+            <!--id="event-form" lets portal.js listen to checkbox/radio changes for the live preview-->
+            <form method="post" class="panel form-panel" id="event-form">
+                <!--hidden CSRF security token Django needs on POST forms-->
+                {% csrf_token %}
+                <!--pulling in the shared field layout for all the event inputs and validation errors-->
+                {% include 'includes/fields.html' %}
+                <!--save event button-->
+                <button class="button" type="submit">
+                    <!--button label-->
+                    Save event
+                <!--end save button-->
+                </button>
+            <!--end event form-->
+            </form>
+            <!--this right-hand panel is just a visual preview updated by portal.js; Django still enforces the real rules on submit-->
+            <!--preview panel showing what attendees will see on the RSVP page-->
+            <aside class="panel preview-panel">
+                <!--small label marking this box as a live preview-->
+                <p class="eyebrow">
+                    <!--eyebrow text-->
+                    LIVE RSVP PREVIEW
+                <!--end eyebrow-->
+                </p>
+                <!--mock RSVP form heading-->
+                <h2>
+                    <!--heading text-->
+                    Reserve your place
+                <!--end preview heading-->
+                </h2>
+                <!--portal.js updates this line when registration_access changes between guest and login-required-->
+                <p id="preview-access">
+                    <!--default access text-->
+                    Guests can register without an account.
+                <!--end preview access-->
+                </p>
+                <!--mock name field label (always shown)-->
+                <label for="preview-name">
+                    <!--label text-->
+                    Full name *
+                <!--end preview name label-->
+                </label>
+                <!--disabled mock input so organizers don't accidentally type real data into the preview-->
+                <input id="preview-name" placeholder="Attendee name" disabled>
+                <!--portal.js hides or shows this whole block based on the collect_email checkbox-->
+                <div id="preview-email">
+                    <!--mock email label-->
+                    <label for="example-email">
+                        <!--label text-->
+                        Email *
+                    <!--end preview email label-->
+                    </label>
+                    <!--disabled mock email input-->
+                    <input id="example-email" placeholder="you@example.com" disabled>
+                <!--end preview email block-->
+                </div>
+                <!--portal.js hides or shows this WhatsApp block based on the collect_whatsapp_number checkbox-->
+                <div id="preview-phone">
+                    <!--mock WhatsApp label-->
+                    <label for="example-phone">
+                        <!--label text-->
+                        WhatsApp number *
+                    <!--end preview phone label-->
+                    </label>
+                    <!--disabled mock phone input-->
+                    <input id="example-phone" placeholder="+5926001234" disabled>
+                    <!--shows that the optional update preference checkbox comes with WhatsApp collection-->
+                    <p class="help-text">
+                        <!--mock checkbox text-->
+                        ☑ Event update preference (optional)
+                    <!--end help text-->
+                    </p>
+                <!--end preview phone block-->
+                </div>
+                <!--portal.js toggles this notice based on qr_confirmation_enabled-->
+                <p id="preview-qr" class="notice">
+                    <!--mock QR notice-->
+                    Downloadable QR confirmation enabled.
+                <!--end preview qr-->
+                </p>
+                <!--note reminding organizers that turning off both contact toggles allows name-only RSVPs-->
+                <p class="help-text">
+                    <!--preview footnote-->
+                    Preview only. Turning both contact fields off allows name-only registration.
+                <!--end footnote-->
+                </p>
+            <!--end preview panel-->
+            </aside>
+        <!--end detail grid-->
+        </div>
+    <!--end container-->
+    </div>
+<!--end content block-->
+{% endblock %}

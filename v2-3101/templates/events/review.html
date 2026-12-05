@@ -1,0 +1,70 @@
+<!-- Zakariya Bacchus
+    Summary: Admin-only review page for approving or rejecting an event's initial publication request.
+    Note: Only the first publication requires admin approval; displays capacity, access rules, and contact-collection settings before deciding.-->
+<!--pulling in base.html for the shared header, nav bar and footer-->
+{% extends 'base.html' %}
+<!--main content block dropped into base.html-->
+{% block content %}
+    <!--narrow centered container for the event summary and decision form-->
+    <div class="container narrow page-space">
+        <!--small uppercase label explaining this is the first-time approval step-->
+        <p class="eyebrow">
+            <!--eyebrow text-->
+            INITIAL PUBLICATION REVIEW
+        <!--end eyebrow-->
+        </p>
+        <!--title of the event being reviewed-->
+        <h1>
+            <!--event title-->
+            {{ event.title }}
+        <!--end heading-->
+        </h1>
+        <!--who submitted it, where it's held, and when it starts-->
+        <p class="lead">
+            <!--organizer name, venue and formatted start time-->
+            {{ event.organizer.get_full_name }} · {{ event.venue }} · {{ event.starts_at|date:'j M Y, g:i a' }}
+        <!--end lead-->
+        </p>
+        <!--white summary card showing the full description and RSVP settings before the admin decides-->
+        <div class="panel">
+            <!--event description formatted with paragraphs-->
+            {{ event.description|linebreaks }}
+            <!--capacity and whether guests are allowed or login is required-->
+            <p>
+                <!--seat limit and access setting-->
+                {{ event.capacity }} seats · {{ event.get_registration_access_display }}
+            <!--end capacity paragraph-->
+            </p>
+            <!--shows which contact fields the organizer wants to collect-->
+            <p>
+                <!--email and WhatsApp toggles formatted as Yes/No-->
+                Collect email: {{ event.collect_email|yesno:'Yes,No' }} · Collect WhatsApp: {{ event.collect_whatsapp_number|yesno:'Yes,No' }}
+            <!--end contact settings paragraph-->
+            </p>
+            <!--link to preview the full event layout before approving-->
+            <a href="{% url 'event_detail' event.pk event.slug %}">
+                <!--link label-->
+                Preview event page
+            <!--end preview link-->
+            </a>
+        <!--end summary panel-->
+        </div>
+        <!--only administrators can access this review form; regular organizers get blocked by the view-->
+        <!--POST form for saving the approve/reject decision and optional review notes-->
+        <form method="post" class="panel form-panel spaced">
+            <!--hidden CSRF security token Django requires on POST forms-->
+            {% csrf_token %}
+            <!--pulling in the shared field layout for the decision radio/select and review notes-->
+            {% include 'includes/fields.html' %}
+            <!--submit review button-->
+            <button class="button" type="submit">
+                <!--button label-->
+                Save review
+            <!--end button-->
+            </button>
+        <!--end review form-->
+        </form>
+    <!--end container-->
+    </div>
+<!--end content block-->
+{% endblock %}

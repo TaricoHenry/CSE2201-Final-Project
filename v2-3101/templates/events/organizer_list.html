@@ -1,0 +1,165 @@
+<!-- Zakariya Bacchus
+    Summary: Organizer studio table listing the signed-in organizer's events (or all events for admins) with status, date, and RSVP totals.
+    Note: Wrapped in table-wrap so wide columns scroll horizontally on small mobile screens.-->
+<!--pulling in base.html for the shared header, nav bar and footer-->
+{% extends 'base.html' %}
+<!--main content block dropped into base.html-->
+{% block content %}
+    <!--wider page container for the events table-->
+    <div class="container page-space">
+        <!--top row with page title on the left and Create event button on the right-->
+        <div class="section-heading">
+            <!--title group-->
+            <div>
+                <!--small uppercase label-->
+                <p class="eyebrow">
+                    <!--eyebrow text-->
+                    ORGANIZER STUDIO
+                <!--end eyebrow-->
+                </p>
+                <!--main page heading-->
+                <h1>
+                    <!--heading text-->
+                    Your events
+                <!--end heading-->
+                </h1>
+                <!--short subtitle-->
+                <p class="lead">
+                    <!--subtitle text-->
+                    From first idea to a full room.
+                <!--end lead-->
+                </p>
+            <!--end title group-->
+            </div>
+            <!--button to start a new draft event-->
+            <a class="button" href="{% url 'event_create' %}">
+                <!--button label-->
+                Create event
+            <!--end create link-->
+            </a>
+        <!--end section heading-->
+        </div>
+        <!--table-wrap lets wide tables scroll sideways on narrow phone screens-->
+        <div class="panel table-wrap">
+            <!--organizer's events table-->
+            <table>
+                <!--column headers-->
+                <thead>
+                    <!--header row-->
+                    <tr>
+                        <!--event title and category column-->
+                        <th>
+                            <!--column title-->
+                            Event
+                        <!--end th-->
+                        </th>
+                        <!--workflow status column-->
+                        <th>
+                            <!--column title-->
+                            Status
+                        <!--end th-->
+                        </th>
+                        <!--event start date column-->
+                        <th>
+                            <!--column title-->
+                            Date
+                        <!--end th-->
+                        </th>
+                        <!--booked vs total capacity column-->
+                        <th>
+                            <!--column title-->
+                            RSVPs
+                        <!--end th-->
+                        </th>
+                        <!--link to manage page column-->
+                        <th>
+                            <!--column title-->
+                            Manage
+                        <!--end th-->
+                        </th>
+                    <!--end header row-->
+                    </tr>
+                <!--end thead-->
+                </thead>
+                <!--table body with one row per event owned by this user-->
+                <tbody>
+                    <!--loop through the organizer's events-->
+                    {% for event in events %}
+                        <!--one event row-->
+                        <tr>
+                            <!--title and category cell-->
+                            <td>
+                                <!--bold event title-->
+                                <strong>
+                                    <!--event title-->
+                                    {{ event.title }}
+                                <!--end strong-->
+                                </strong>
+                                <!--line break before category-->
+                                <br>
+                                <!--category name in smaller text-->
+                                <small>
+                                    <!--category name-->
+                                    {{ event.category.name }}
+                                <!--end small-->
+                                </small>
+                            <!--end event cell-->
+                            </td>
+                            <!--status badge cell-->
+                            <td>
+                                <!--status badge-->
+                                <span class="badge">
+                                    <!--readable status (Draft, Pending, Published, etc.)-->
+                                    {{ event.get_status_display }}
+                                <!--end badge-->
+                                </span>
+                            <!--end status cell-->
+                            </td>
+                            <!--start date cell-->
+                            <td>
+                                <!--formatted start date-->
+                                {{ event.starts_at|date:'j M Y' }}
+                            <!--end date cell-->
+                            </td>
+                            <!--seat count cell-->
+                            <td>
+                                <!--total RSVPs out of max capacity-->
+                                {{ event.rsvp_total }} / {{ event.capacity }}
+                            <!--end rsvps cell-->
+                            </td>
+                            <!--manage link cell-->
+                            <td>
+                                <!--open the organizer manage page for this event-->
+                                <a href="{% url 'organizer_event' event.pk %}">
+                                    <!--link label-->
+                                    Open event
+                                <!--end open link-->
+                                </a>
+                            <!--end manage cell-->
+                            </td>
+                        <!--end event row-->
+                        </tr>
+                    <!--shown if this organizer hasn't created any events yet-->
+                    {% empty %}
+                        <!--empty state row spanning all 5 columns-->
+                        <tr>
+                            <!--full-width message cell-->
+                            <td colspan="5">
+                                <!--empty message-->
+                                No events yet. Create your first draft.
+                            <!--end td-->
+                            </td>
+                        <!--end empty row-->
+                        </tr>
+                    <!--end events loop-->
+                    {% endfor %}
+                <!--end tbody-->
+                </tbody>
+            <!--end table-->
+            </table>
+        <!--end table wrapper-->
+        </div>
+    <!--end container-->
+    </div>
+<!--end content block-->
+{% endblock %}

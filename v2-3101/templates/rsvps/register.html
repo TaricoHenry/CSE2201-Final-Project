@@ -1,0 +1,62 @@
+<!--Zakariya Bacchus
+    Summary: Event registration page where guests or signed-in users submit an RSVP.
+    Note: Only renders contact fields enabled by the event; warns guest users upfront to save their private link after submitting.-->
+<!--pulling in base.html for the shared header, nav bar and footer-->
+{% extends 'base.html' %}
+<!--main content block dropped into base.html-->
+{% block content %}
+    <!--narrow centered container for the RSVP form-->
+    <div class="container narrow page-space">
+        <!--small uppercase label above the heading-->
+        <p class="eyebrow">
+            <!--eyebrow text-->
+            SAVE YOUR SEAT
+        <!--end eyebrow-->
+        </p>
+        <!--main page heading-->
+        <h1>
+            <!--heading text-->
+            RSVP for this event
+        <!--end heading-->
+        </h1>
+        <!--shows the event title and start date/time so the user knows which event they're booking-->
+        <p class="lead">
+            <!--event title and start time-->
+            {{ event.title }} · {{ event.starts_at|date:'j M, g:i a' }}
+        <!--end lead-->
+        </p>
+        <!--Django's form class only builds the contact fields (email/WhatsApp) that this event turned on-->
+        <!--if nobody is logged in, warn guest users to save the private management link shown after submitting-->
+        {% if not user.is_authenticated %}
+            <!--guest warning box-->
+            <p class="notice">
+                <!--explains the lost-link limit upfront for name-only guest bookings-->
+                No account needed. After registering, save your private link to view, update or delete your RSVP. Without it, we cannot recover a name-only guest booking.
+            <!--end guest notice-->
+            </p>
+        <!--end guest check-->
+        {% endif %}
+        <!--sending the RSVP via POST so Django can lock the event row, check capacity, and save the reservation-->
+        <form method="post" class="panel form-panel">
+            <!--hidden CSRF security token Django requires on POST forms-->
+            {% csrf_token %}
+            <!--pulling in includes/fields.html to render name, optional contact fields, hidden attempt token, and errors-->
+            {% include 'includes/fields.html' %}
+            <!--submit RSVP button-->
+            <button class="button" type="submit">
+                <!--button label-->
+                Confirm my RSVP
+            <!--end button-->
+            </button>
+        <!--end rsvp form-->
+        </form>
+        <!--small privacy/scope reminder underneath the form-->
+        <p class="help-text">
+            <!--the optional WhatsApp preference never enables WhatsApp delivery cause we never set it up due to it being too complex-->
+            Your information is stored confidentially. We will only use it for explicit communicaiton with you.
+        <!--end help text-->
+        </p>
+    <!--end container-->
+    </div>
+<!--end content block-->
+{% endblock %}

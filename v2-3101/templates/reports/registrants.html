@@ -1,0 +1,194 @@
+<!-- Zakariya Bacchus
+    Summary: Event registrant table for authorized owners/admins with name/email search and single-event CSV download.
+    Note: View checks event ownership before loading rows; a requested WhatsApp preference does not authorize live messaging.-->
+<!--pulling in base.html for the shared header, nav bar and footer-->
+{% extends 'base.html' %}
+<!--main content block dropped into base.html-->
+{% block content %}
+    <!--wide page container for the registrants table-->
+    <div class="container page-space">
+        <!--top row with event heading on the left and CSV download button on the right-->
+        <div class="section-heading">
+            <!--title group-->
+            <div>
+                <!--small uppercase label reminding who can view this-->
+                <p class="eyebrow">
+                    <!--eyebrow text-->
+                    AUTHORIZED REGISTRANT LIST
+                <!--end eyebrow-->
+                </p>
+                <!--event title heading-->
+                <h1>
+                    <!--event title-->
+                    {{ event.title }}
+                <!--end heading-->
+                </h1>
+                <!--live RSVP count and remaining seats-->
+                <p class="lead">
+                    <!--count of stored RSVPs and open seats-->
+                    {{ event.rsvps.count }} stored RSVPs · {{ event.remaining_seats }} seats remaining
+                <!--end lead-->
+                </p>
+            <!--end title group-->
+            </div>
+            <!--direct CSV download scoped to just this event-->
+            <a class="button" href="{% url 'export_csv' %}?event={{ event.pk }}">
+                <!--button label-->
+                Download event CSV
+            <!--end csv link-->
+            </a>
+        <!--end section heading-->
+        </div>
+        <!--the view already verified that the current user owns this event (or is staff) before loading any rows-->
+        <!--GET search bar for filtering registrants by name or captured email-->
+        <form method="get" class="filters">
+            <!--search input wrapper-->
+            <div class="search-field">
+                <!--label linked to the search box-->
+                <label for="registrant-search">
+                    <!--label text-->
+                    Find a registration
+                <!--end label-->
+                </label>
+                <!--keeps the current search text in the input after filtering-->
+                <input id="registrant-search" name="q" value="{{ request.GET.q }}" placeholder="Name or collected email">
+            <!--end search field-->
+            </div>
+            <!--submit search-->
+            <button class="button" type="submit">
+                <!--button label-->
+                Search
+            <!--end search button-->
+            </button>
+        <!--end search form-->
+        </form>
+        <!--scrollable table wrapper for mobile screens-->
+        <div class="panel table-wrap">
+            <!--registrants table-->
+            <table>
+                <!--column headers-->
+                <thead>
+                    <!--header row-->
+                    <tr>
+                        <!--attendee's captured name column-->
+                        <th>
+                            <!--column title-->
+                            Name
+                        <!--end th-->
+                        </th>
+                        <!--whether they booked as a Guest or Account-->
+                        <th>
+                            <!--column title-->
+                            Source
+                        <!--end th-->
+                        </th>
+                        <!--captured email snapshot column-->
+                        <th>
+                            <!--column title-->
+                            Collected email
+                        <!--end th-->
+                        </th>
+                        <!--captured WhatsApp number column-->
+                        <th>
+                            <!--column title-->
+                            Collected WhatsApp
+                        <!--end th-->
+                        </th>
+                        <!--whether they left the update preference box checked-->
+                        <th>
+                            <!--column title-->
+                            Update preference
+                        <!--end th-->
+                        </th>
+                        <!--when they registered column-->
+                        <th>
+                            <!--column title-->
+                            Registered
+                        <!--end th-->
+                        </th>
+                    <!--end header row-->
+                    </tr>
+                <!--end thead-->
+                </thead>
+                <!--table body with one row per stored RSVP-->
+                <tbody>
+                    <!--loop through the filtered RSVPs for this event-->
+                    {% for rsvp in rsvps %}
+                        <!--one registrant row-->
+                        <tr>
+                            <!--attendee name cell-->
+                            <td>
+                                <!--captured attendee name-->
+                                {{ rsvp.attendee_name }}
+                            <!--end name cell-->
+                            </td>
+                            <!--registration source cell-->
+                            <td>
+                                <!--Guest vs Account label-->
+                                {{ rsvp.get_registration_source_display }}
+                            <!--end source cell-->
+                            </td>
+                            <!--email snapshot cell-->
+                            <td>
+                                <!--show captured email or "Not collected" if email wasn't requested for this booking-->
+                                {{ rsvp.email_snapshot|default:'Not collected' }}
+                            <!--end email cell-->
+                            </td>
+                            <!--WhatsApp number cell-->
+                            <td>
+                                <!--show normalized WhatsApp number or "Not collected" if omitted-->
+                                {{ rsvp.whatsapp_e164|default:'Not collected' }}
+                            <!--end whatsapp cell-->
+                            </td>
+                            <!--update preference cell-->
+                            <td>
+                                <!--only show Requested/Declined if a WhatsApp number was actually collected on this RSVP-->
+                                {% if rsvp.whatsapp_e164 %}
+                                    <!--turns True/False checkbox value into Requested or Declined-->
+                                    {{ rsvp.whatsapp_checkbox_submitted|yesno:'Requested,Declined' }}
+                                <!--for name-only or email-only RSVPs, preference wasn't applicable-->
+                                {% else %}
+                                    <!--not applicable text-->
+                                    Not applicable
+                                <!--end whatsapp check-->
+                                {% endif %}
+                            <!--end preference cell-->
+                            </td>
+                            <!--registration timestamp cell-->
+                            <td>
+                                <!--formatted booking datetime-->
+                                {{ rsvp.registered_at|date:'j M Y, g:i a' }}
+                            <!--end date cell-->
+                            </td>
+                        <!--end registrant row-->
+                        </tr>
+                    <!--shown if no RSVPs match the search or nobody has registered yet-->
+                    {% empty %}
+                        <!--empty state row spanning all 6 columns-->
+                        <tr>
+                            <!--full-width message cell-->
+                            <td colspan="6">
+                                <!--empty message-->
+                                No registrations found.
+                            <!--end td-->
+                            </td>
+                        <!--end empty row-->
+                        </tr>
+                    <!--end rsvps loop-->
+                    {% endfor %}
+                <!--end tbody-->
+                </tbody>
+            <!--end table-->
+            </table>
+        <!--end table wrapper-->
+        </div>
+        <!--note reminding organizers that contact details are privat-->
+        <p class="help-text">
+            <!--privacy/messaging note-->
+            Contact details are for authorized event administration. 
+        <!--end help text-->
+        </p>
+    <!--end container-->
+    </div>
+<!--end content block-->
+{% endblock %}

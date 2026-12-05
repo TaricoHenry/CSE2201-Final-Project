@@ -1,0 +1,66 @@
+<!-- Zakariya Bacchus
+    Summary: Profile page where signed-in users update their name or contact details and reach password or organizer-request links.
+    Note: Profile edits only apply to future bookings and do not rewrite contact snapshots on existing RSVPs.-->
+<!--pulling in base.html for the main header, nav bar and footer-->
+{% extends 'base.html' %}
+<!--main content block dropped into base.html-->
+{% block content %}
+    <!--centered narrow container for the profile form-->
+    <div class="container narrow page-space">
+        <!--small label above the heading-->
+        <p class="eyebrow">
+            <!--eyebrow text-->
+            MY ACCOUNT
+        <!--end eyebrow-->
+        </p>
+        <!--main page heading-->
+        <h1>
+            <!--heading text-->
+            Your profile
+        <!--end heading-->
+        </h1>
+        <!--showing the user's email address as plain text (email is the login ID)-->
+        <p class="lead">
+            <!--signed-in user's email-->
+            {{ user.email }}
+        <!--end email lead-->
+        </p>
+        <!--updating your profile only affects future RSVPs; existing RSVPs keep the contact info captured when booked-->
+        <!--sending profile updates via POST-->
+        <form method="post" class="panel form-panel">
+            <!--hidden CSRF security token Django requires on POST forms-->
+            {% csrf_token %}
+            <!--pulling in the shared field layout for the profile inputs and validation errors-->
+            {% include 'includes/fields.html' %}
+            <!--submit button to save profile changes-->
+            <button class="button" type="submit">
+                <!--button label-->
+                Save profile
+            <!--end button-->
+            </button>
+        <!--end profile form-->
+        </form>
+        <!--related account links underneath the form-->
+        <div class="actions">
+            <!--link to Django's password change screen-->
+            <a href="{% url 'password_change' %}">
+                <!--link label-->
+                Change password
+            <!--end password link-->
+            </a>
+            <!--only show the organizer request link if this user isn't an organizer yet-->
+            {% if not user.is_organizer %}
+                <!--link to apply for organizer access-->
+                <a href="{% url 'organizer_request' %}">
+                    <!--link label-->
+                    Request organizer access
+                <!--end organizer request link-->
+                </a>
+            <!--end organizer check-->
+            {% endif %}
+        <!--end actions-->
+        </div>
+    <!--end container-->
+    </div>
+<!--end content block-->
+{% endblock %}

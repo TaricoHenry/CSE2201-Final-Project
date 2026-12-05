@@ -1,0 +1,151 @@
+/* basic styles for the portal . keeping the green and yellow look from v1 */
+/* reusing some old CSS styling from the v1 project nothing crazy new here --> Tarico */
+
+* { box-sizing: border-box; }
+body {
+    margin: 0; background: #eaffe9; color: #0d1f11;
+    font: 16px/1.4 Arial, sans-serif;
+    overflow-wrap: anywhere; /* long urls should wrap, not run outside the card */
+}
+.container {
+    width: 100%; max-width: 1100px; margin: 0 auto; padding: 0 16px;
+}
+.narrow { max-width: 760px; } /* smaller pages for login and rsvp forms */
+.page-space { padding-top: 24px; padding-bottom: 32px; min-height: 60vh; }
+img { max-width: 100%; height: auto; } /* images need to fit the phone too */
+[hidden] { display: none !important; } /* js uses this to hide preview fields */
+
+/* links and headings . nothing fancy here */
+a { color: #1b5e20; }
+a:hover { text-decoration: underline; }
+:focus-visible { outline: 3px solid #745b04; outline-offset: 3px; }
+h1, h2, h3 { margin-top: 0; }
+h1, h2 { color: #022717; }
+h1 { font-size: 32px; }
+h2 { font-size: 24px; }
+h3 { font-size: 20px; }
+small, .help-text { font-size: 14px; }
+small, .help-text, .muted { color: #414843; }
+.help-text { margin-top: 6px; }
+.lead { margin-bottom: 20px; }
+.eyebrow { color: #745b04; font-size: 14px; font-weight: bold; margin: 0 0 12px; }
+
+/* nav bar and the logout btn . links can move onto another row */
+.site-header { background: #022717; color: white; border-bottom: 4px solid #745b04; }
+.header-inner {
+    max-width: 1100px; margin: auto; padding: 16px;
+    display: flex; flex-wrap: wrap; gap: 16px; align-items: center;
+}
+.brand { margin-right: auto; font-size: 24px; font-weight: bold; }
+nav { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+.site-header a, .nav-button { color: white; font-weight: bold; text-decoration: none; }
+.nav-button { background: none; border: 0; padding: 0; }
+.inline-form { margin: 0; }
+.skip-link { position: absolute; left: -9999px; } /* shows up when using the keyboard */
+.skip-link:focus { left: 12px; top: 12px; padding: 12px; background: white; z-index: 10; }
+
+/* the yellow welcome box and our logo */
+.hero {
+    max-width: 1068px; margin: 24px auto 18px; padding: 24px;
+    background: #ffe600; border: 1px solid #d2bb00; text-align: center;
+}
+.hero-logo { width: 320px; }
+
+/* normal green buttons . red is for delete and cancel stuff */
+button, input, select, textarea { font: inherit; border-radius: 0; }
+button { cursor: pointer; }
+.button {
+    display: inline-block; padding: 10px 14px; background: #1b5e20;
+    color: white; border: 1px solid #1b5e20; font-weight: bold;
+    text-decoration: none; text-align: center;
+}
+.button:hover { background: #134417; color: white; text-decoration: none; }
+.button.secondary, .button.danger-outline { background: white; color: #1b5e20; border-color: #c1c8c1; }
+.button.danger { background: #a12626; border-color: #a12626; }
+.danger-link, .button.danger-outline { color: #a12626; }
+.button-small { padding: 8px 12px; }
+.full-width { width: 100%; }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin: 20px 0; }
+
+/* form inputs and the notes under them */
+label { display: block; font-weight: bold; margin-bottom: 6px; }
+input, select, textarea {
+    display: block; width: 100%; min-width: 0; min-height: 44px; padding: 10px;
+    border: 1px solid #c1c8c1; background: white; color: #0d1f11;
+}
+input:disabled { background: #f1f4f0; }
+textarea { resize: vertical; }
+.form-field { margin-bottom: 20px; }
+.checkbox-field label { display: flex; gap: 10px; align-items: start; }
+input[type='checkbox'] { width: 20px; height: 20px; min-height: 20px; margin: 2px 0; flex-shrink: 0; accent-color: #1b5e20; }
+.required, .field-error, .errorlist { color: #a12626; }
+.errorlist { padding-left: 20px; }
+
+/* white boxes . sharing these rules keeps it alot shorter */
+.panel, .event-card, .stat, .filters, .empty-state {
+    min-width: 0; padding: 14px; background: white; border: 1px solid #c1c8c1;
+}
+.info-grid, .event-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px;
+}
+.info-grid { margin-bottom: 28px; }
+.event-card p { margin: 8px 0; }
+.event-card h3 a { color: #0d1f11; text-decoration: none; }
+.card-meta { color: #745b04; font-weight: bold; margin-bottom: 14px; }
+.badge { display: inline-block; font-size: 14px; font-weight: bold; margin-bottom: 8px; }
+.card-footer { border-top: 1px solid #c1c8c1; margin-top: 14px; padding-top: 10px; }
+.card-footer .button { margin-top: 10px; }
+.empty-state { grid-column: 1 / -1; padding: 20px; }
+
+/* filters at the top of event lists and reports */
+.filters { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; margin: 20px 0; }
+.filters > div { flex: 1; min-width: 130px; }
+.filters .search-field { flex: 2; min-width: 200px; }
+.filter-reset { padding: 10px 0; }
+
+/* detail pages and admin sections . keep the boxes seperate */
+.section-heading { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; }
+.detail-grid {
+    display: grid; grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr);
+    gap: 20px; align-items: start; margin-top: 24px;
+}
+.two-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.detail-banner { background: #d1e9d2; border: 1px solid #c1c8c1; padding: 14px; margin: 20px 0; }
+.detail-list dt { font-weight: bold; margin-top: 14px; }
+.detail-list dd { margin: 4px 0 0; }
+.spaced { margin-top: 24px; }
+.list-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; border-bottom: 1px solid #c1c8c1; padding: 14px 0; }
+
+/* tables scroll inside their box on a phone , not the whole page */
+.table-wrap { overflow-x: auto; padding: 0; }
+table { width: 100%; min-width: 600px; border-collapse: collapse; text-align: left; }
+th { background: #d1e9d2; }
+th, td { padding: 12px; border-bottom: 1px solid #c1c8c1; }
+.stat-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin: 20px 0; }
+.stat strong { display: block; font-size: 28px; margin-top: 8px; }
+.capacity-bar { width: 100px; height: 8px; background: #d1e9d2; margin-bottom: 6px; }
+.capacity-bar span { display: block; height: 100%; background: #1b5e20; }
+
+/* msgs and the reservation page */
+.message, .notice, .error-summary { background: #f3f8ef; border: 1px solid #aebfae; padding: 14px; margin-bottom: 18px; }
+.message.error, .error-summary { color: #8b2626; background: #fff0ed; border-color: #d6aaaa; }
+.messages { padding-top: 18px; }
+.notice input { margin-bottom: 10px; }
+.confirmation-mark { color: #1b5e20; font-size: 28px; margin-bottom: 12px; }
+.qr-preview { display: block; image-rendering: pixelated; }
+.site-footer { background: #d1e9d2; border-top: 1px solid #c1c8c1; padding: 16px 0; text-align: center; font-size: 14px; }
+.footer-inner span { display: block; margin: 4px 0; }
+
+/* phone layout . stack the cols so we dont have to scroll sideways */
+@media (max-width: 700px) {
+    .brand { width: 100%; }
+    .hero { margin: 18px 16px; padding: 18px; }
+    .detail-grid, .two-columns, .event-grid, .info-grid { grid-template-columns: minmax(0, 1fr); }
+    .stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .filters > div, .filters .search-field { flex-basis: 100%; min-width: 0; }
+}
+/* dont print the nav , buttons or the private link box */
+@media print {
+    .site-header, .site-footer, .messages, .no-print, .notice { display: none !important; }
+    body { background: white; color: black; }
+}

@@ -1,0 +1,55 @@
+<!-- Zakariya Bacchus
+    Summary: Shared single-form page template used for signup, account/category edits, password changes, organizer reviews, and RSVP updates.
+    Note: Extends base.html, uses POST with a CSRF token, and delegates field rendering to includes/fields.html.-->
+<!--we pull in base.html so this page gets the main green header, nav bar and footer without copying them everywhere-->
+{% extends 'base.html' %}
+<!--this fills the browser tab title block defined inside base.html (grabbing the page title from whatever view opened this form)-->
+{% block title %}
+{{ title }} · UG Events
+{% endblock %}
+<!--main content block that gets dropped into the body area of base.html-->
+{% block content %}
+<!--keeping the form inside a narrower centered box so inputs don't stretch across the whole desktop screen-->
+<div class="container narrow page-space">
+    <!--small uppercase label above the heading to keep all form pages looking consistent-->
+    <p class="eyebrow">
+        <!--static portal label-->
+        UG EVENTS PORTAL
+        <!--end eyebrow-->
+    </p>
+    <!--main visible heading for this specific form page-->
+    <h1>
+        <!--reusing the title string passed from the Django view so the heading matches the tab title-->
+        {{ title }}
+        <!--end heading-->
+    </h1>
+    <!--only show the intro text if the view actually passed a description (some forms like signup don't need one)-->
+    {% if description %}
+    <!--short paragraph explaining what the form is for or showing context like an applicant's reason-->
+    <p class="lead">
+        <!--linebreaksbr turns plain newlines in the description into <br> tags so multi-line text doesn't mash into one line-->
+        {{ description|linebreaksbr }}
+        <!--end intro text-->
+    </p>
+    <!--end description check-->
+    {% endif %}
+    <!--my html form: using POST so submitted values go in the request body instead of sitting in the URL,
+            and the panel class puts the white bordered card around the inputs-->
+    <form method="post" class="panel form-panel">
+        <!--hidden security token Django checks on every POST so outside websites can't trick a user's browser into faking a submit-->
+        {% csrf_token %}
+        <!--pulling in includes/fields.html so we don't repeat the same loop everywhere;
+                it loops through Django's form object and renders each field's label, input box, help text and validation errors-->
+        {% include 'includes/fields.html' %}
+        <!--main submit button that sends the POST request back to the view for validation and saving-->
+        <button class="button" type="submit">
+            <!--show the custom button label from the view, or fall back to Save if the view didn't pass one-->
+            {{ button|default:'Save' }}
+            <!--end button-->
+        </button>
+        <!--end form-->
+    </form>
+    <!--end container-->
+</div>
+<!--end content block-->
+{% endblock %}

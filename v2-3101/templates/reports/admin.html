@@ -1,0 +1,300 @@
+<!-- Zakariya Bacchus
+    Summary: Admin overview dashboard showing platform totals, pending organizer/event review queues, and category/status summaries.
+    Note: Totals reflect currently stored database records, not physical attendance or historic deleted RSVPs.-->
+<!--pulling in base.html for the shared header, nav bar and footer-->
+{% extends 'base.html' %}
+<!--main content block dropped into base.html-->
+{% block content %}
+    <!--wide page container for the admin dashboard-->
+    <div class="container page-space">
+        <!--small uppercase label above the heading-->
+        <p class="eyebrow">
+            <!--eyebrow text-->
+            PLATFORM ADMINISTRATION
+        <!--end eyebrow-->
+        </p>
+        <!--main page heading-->
+        <h1>
+            <!--heading text-->
+            Administration
+        <!--end heading-->
+        </h1>
+        <!--short subtitle explaining the admin workflow-->
+        <p class="lead">
+            <!--subtitle text-->
+            Review new organizers and first publications, then manage the shared catalog.
+        <!--end lead-->
+        </p>
+        <!--quick navigation buttons to the other admin tools-->
+        <div class="actions">
+            <!--open full reports and CSV export page-->
+            <a class="button" href="{% url 'reports' %}">
+                <!--button label-->
+                Platform reports & CSV
+            <!--end reports link-->
+            </a>
+            <!--open category management page-->
+            <a class="button secondary" href="{% url 'manage_categories' %}">
+                <!--button label-->
+                Categories
+            <!--end categories link-->
+            </a>
+            <!--open account management page-->
+            <a class="button secondary" href="{% url 'manage_users' %}">
+                <!--button label-->
+                Accounts
+            <!--end accounts link-->
+            </a>
+            <!--open organizer studio list (shows all events for admins)-->
+            <a class="button secondary" href="{% url 'organizer_events' %}">
+                <!--button label-->
+                All events
+            <!--end all events link-->
+            </a>
+        <!--end actions-->
+        </div>
+        <!--these four stat boxes count currently stored database records, not physical attendance or deleted RSVPs-->
+        <!--top KPI stat strip-->
+        <div class="stat-grid">
+            <!--stat 1: total events in database-->
+            <div class="stat">
+                <!--stat label-->
+                <span>
+                    <!--label text-->
+                    Events
+                <!--end span-->
+                </span>
+                <!--stat number-->
+                <strong>
+                    <!--total event count-->
+                    {{ event_total }}
+                <!--end strong-->
+                </strong>
+            <!--end stat 1-->
+            </div>
+            <!--stat 2: total active RSVPs currently stored-->
+            <div class="stat">
+                <!--stat label-->
+                <span>
+                    <!--label text-->
+                    Stored RSVPs
+                <!--end span-->
+                </span>
+                <!--stat number-->
+                <strong>
+                    <!--total RSVP count-->
+                    {{ rsvp_total }}
+                <!--end strong-->
+                </strong>
+            <!--end stat 2-->
+            </div>
+            <!--stat 3: pending organizer applications waiting on review-->
+            <div class="stat">
+                <!--stat label-->
+                <span>
+                    <!--label text-->
+                    Organizer requests
+                <!--end span-->
+                </span>
+                <!--stat number-->
+                <strong>
+                    <!--count of pending requests-->
+                    {{ pending_requests|length }}
+                <!--end strong-->
+                </strong>
+            <!--end stat 3-->
+            </div>
+            <!--stat 4: pending first-time event submissions waiting on review-->
+            <div class="stat">
+                <!--stat label-->
+                <span>
+                    <!--label text-->
+                    Events to review
+                <!--end span-->
+                </span>
+                <!--stat number-->
+                <strong>
+                    <!--count of pending events-->
+                    {{ pending_events|length }}
+                <!--end strong-->
+                </strong>
+            <!--end stat 4-->
+            </div>
+        <!--end stat grid-->
+        </div>
+        <!--top two-column section: pending organizer requests on the left, pending events on the right-->
+        <div class="two-columns">
+            <!--organizer approval queue-->
+            <section class="panel">
+                <!--panel heading-->
+                <h2>
+                    <!--heading text-->
+                    Organizer requests
+                <!--end heading-->
+                </h2>
+                <!--loop through pending organizer applications-->
+                {% for application in pending_requests %}
+                    <!--row with applicant info and Review link-->
+                    <div class="list-row">
+                        <!--applicant name and shortened reason-->
+                        <div>
+                            <!--applicant's full name-->
+                            <strong>
+                                <!--full name-->
+                                {{ application.requester.get_full_name }}
+                            <!--end strong-->
+                            </strong>
+                            <!--shortened reason (capped at 20 words)-->
+                            <p>
+                                <!--application reason-->
+                                {{ application.reason|truncatewords:20 }}
+                            <!--end reason-->
+                            </p>
+                        <!--end applicant info-->
+                        </div>
+                        <!--link to approve or reject this request-->
+                        <a href="{% url 'review_organizer' application.pk %}">
+                            <!--link label-->
+                            Review
+                        <!--end review link-->
+                        </a>
+                    <!--end list row-->
+                    </div>
+                <!--shown when no organizer applications are pending-->
+                {% empty %}
+                    <!--empty state message-->
+                    <p class="muted">
+                        <!--message text-->
+                        All caught up.
+                    <!--end muted p-->
+                    </p>
+                <!--end pending requests loop-->
+                {% endfor %}
+            <!--end organizer requests panel-->
+            </section>
+            <!--initial event publication queue-->
+            <section class="panel">
+                <!--panel heading-->
+                <h2>
+                    <!--heading text-->
+                    Initial event approvals
+                <!--end heading-->
+                </h2>
+                <!--loop through events waiting for first-time publication approval-->
+                {% for event in pending_events %}
+                    <!--row with event info and Review link-->
+                    <div class="list-row">
+                        <!--event title, organizer name and start date-->
+                        <div>
+                            <!--bold event title-->
+                            <strong>
+                                <!--event title-->
+                                {{ event.title }}
+                            <!--end strong-->
+                            </strong>
+                            <!--organizer name and short date-->
+                            <p>
+                                <!--organizer and start date-->
+                                {{ event.organizer.get_full_name }} · {{ event.starts_at|date:'j M' }}
+                            <!--end meta p-->
+                            </p>
+                        <!--end event info-->
+                        </div>
+                        <!--link to open the admin event review form-->
+                        <a href="{% url 'event_review' event.pk %}">
+                            <!--link label-->
+                            Review
+                        <!--end review link-->
+                        </a>
+                    <!--end list row-->
+                    </div>
+                <!--shown when no events are waiting for approval-->
+                {% empty %}
+                    <!--empty state message-->
+                    <p class="muted">
+                        <!--message text-->
+                        No events awaiting publication.
+                    <!--end muted p-->
+                    </p>
+                <!--end pending events loop-->
+                {% endfor %}
+            <!--end event approvals panel-->
+            </section>
+        <!--end top two columns-->
+        </div>
+        <!--bottom two-column section: breakdown by category and by event status-->
+        <div class="two-columns spaced">
+            <!--events and RSVPs grouped by category-->
+            <section class="panel">
+                <!--panel heading-->
+                <h2>
+                    <!--heading text-->
+                    Category summary
+                <!--end heading-->
+                </h2>
+                <!--loop through annotated category counts-->
+                {% for category in category_counts %}
+                    <!--one category summary row-->
+                    <div class="list-row">
+                        <!--category name-->
+                        <strong>
+                            <!--name text-->
+                            {{ category.name }}
+                        <!--end strong-->
+                        </strong>
+                        <!--counts for this category-->
+                        <span>
+                            <!--total events and RSVPs in this category-->
+                            {{ category.event_total }} events · {{ category.rsvp_total }} RSVPs
+                        <!--end counts span-->
+                        </span>
+                    <!--end list row-->
+                    </div>
+                <!--shown if no categories exist-->
+                {% empty %}
+                    <!--empty state message-->
+                    <p>
+                        <!--message text-->
+                        No categories yet.
+                    <!--end empty p-->
+                    </p>
+                <!--end category loop-->
+                {% endfor %}
+            <!--end category summary panel-->
+            </section>
+            <!--events grouped by status (Draft, Pending, Published, etc.)-->
+            <section class="panel">
+                <!--panel heading-->
+                <h2>
+                    <!--heading text-->
+                    Event status summary
+                <!--end heading-->
+                </h2>
+                <!--loop through status count rows-->
+                {% for row in status_counts %}
+                    <!--one status summary row-->
+                    <div class="list-row">
+                        <!--status name formatted in title case-->
+                        <span>
+                            <!--status label-->
+                            {{ row.status|title }}
+                        <!--end status span-->
+                        </span>
+                        <!--count of events in this status-->
+                        <strong>
+                            <!--total count-->
+                            {{ row.total }}
+                        <!--end strong-->
+                        </strong>
+                    <!--end list row-->
+                    </div>
+                <!--end status loop-->
+                {% endfor %}
+            <!--end status summary panel-->
+            </section>
+        <!--end bottom two columns-->
+        </div>
+    <!--end container-->
+    </div>
+<!--end content block-->
+{% endblock %}

@@ -1,0 +1,254 @@
+<!-- Zakariya Bacchus
+    Summary: Organizer management view for a single event showing status, admin review notes, workflow actions, and a saved RSVP form preview.
+    Note: Available actions depend on status (drafts can be deleted, published events cancelled, and edits blocked while pending).-->
+<!--pulling in base.html for the shared header, nav bar and footer-->
+{% extends 'base.html' %}
+<!--main content block dropped into base.html-->
+{% block content %}
+    <!--main page container-->
+    <div class="container page-space">
+        <!--link back to the organizer's list of events-->
+        <a href="{% url 'organizer_events' %}">
+            <!--link label-->
+            Back to organizer events
+        <!--end back link-->
+        </a>
+        <!--current workflow status badge (Draft, Pending, Published, Rejected, or Cancelled)-->
+        <p class="eyebrow spaced">
+            <!--readable status label-->
+            {{ event.get_status_display }}
+        <!--end eyebrow-->
+        </p>
+        <!--event title heading-->
+        <h1>
+            <!--event title-->
+            {{ event.title }}
+        <!--end heading-->
+        </h1>
+        <!--if an admin left review feedback when approving or rejecting, show it at the top-->
+        {% if event.review_notes %}
+            <!--highlighted notice box for admin feedback-->
+            <p class="notice">
+                <!--bold label-->
+                <strong>
+                    <!--label text-->
+                    Admin review:
+                <!--end strong-->
+                </strong>
+                <!--review notes from the administrator-->
+                {{ event.review_notes }}
+            <!--end notice-->
+            </p>
+        <!--end review notes check-->
+        {% endif %}
+        <!--every action button below goes to its own form or confirmation screen before changing anything-->
+        <!--action bar for managing this event-->
+        <div class="actions">
+            <!--organizers can edit drafts, rejected events, or published events, but not while pending review or cancelled-->
+            {% if event.status != 'PENDING' and event.status != 'CANCELLED' %}
+                <!--open edit form-->
+                <a class="button" href="{% url 'event_edit' event.pk %}">
+                    <!--button label-->
+                    Edit event
+                <!--end edit link-->
+                </a>
+            <!--end editable check-->
+            {% endif %}
+            <!--open the public-style event page (still works for the owner even before publication)-->
+            <a class="button secondary" href="{% url 'event_detail' event.pk event.slug %}">
+                <!--button label-->
+                Preview event
+            <!--end preview link-->
+            </a>
+            <!--view who signed up and export CSV-->
+            <a class="button secondary" href="{% url 'registrants' event.pk %}">
+                <!--button label-->
+                Registrants
+            <!--end registrants link-->
+            </a>
+            <!--drafts and rejected events can be sent (or re-sent) to admins for initial publication review-->
+            {% if event.status == 'DRAFT' or event.status == 'REJECTED' %}
+                <!--open confirmation page to submit for approval-->
+                <a class="button secondary" href="{% url 'event_submit' event.pk %}">
+                    <!--button label-->
+                    Submit for approval
+                <!--end submit link-->
+                </a>
+            <!--end draft/rejected check-->
+            {% endif %}
+            <!--published events can be cancelled (cancelling keeps existing RSVPs and blocks new signups)-->
+            {% if event.status == 'PUBLISHED' %}
+                <!--open cancel confirmation page-->
+                <a class="button danger-outline" href="{% url 'event_cancel' event.pk %}">
+                    <!--button label-->
+                    Cancel event
+                <!--end cancel link-->
+                </a>
+            <!--end published check-->
+            {% endif %}
+            <!--only unused drafts can be deleted outright-->
+            {% if event.status == 'DRAFT' %}
+                <!--open delete draft confirmation page-->
+                <a class="button danger-outline" href="{% url 'event_delete' event.pk %}">
+                    <!--button label-->
+                    Delete draft
+                <!--end delete link-->
+                </a>
+            <!--end draft check-->
+            {% endif %}
+        <!--end actions-->
+        </div>
+        <!--two-column layout: event summary on the left, saved RSVP form preview on the right-->
+        <div class="detail-grid spaced">
+            <!--left panel: event details and current seat count-->
+            <section class="panel">
+                <!--section heading-->
+                <h2>
+                    <!--heading text-->
+                    Event overview
+                <!--end heading-->
+                </h2>
+                <!--event description with preserved line breaks-->
+                <p>
+                    <!--linebreaksbr converts newlines into <br> tags-->
+                    {{ event.description|linebreaksbr }}
+                <!--end description-->
+                </p>
+                <!--key-value summary list-->
+                <dl class="detail-list">
+                    <!--venue label-->
+                    <dt>
+                        <!--label text-->
+                        Venue
+                    <!--end dt-->
+                    </dt>
+                    <!--venue value-->
+                    <dd>
+                        <!--event venue-->
+                        {{ event.venue }}
+                    <!--end dd-->
+                    </dd>
+                    <!--start time label-->
+                    <dt>
+                        <!--label text-->
+                        Starts
+                    <!--end dt-->
+                    </dt>
+                    <!--start time value-->
+                    <dd>
+                        <!--formatted start datetime-->
+                        {{ event.starts_at|date:'j M Y, g:i a' }}
+                    <!--end dd-->
+                    </dd>
+                    <!--RSVP count label-->
+                    <dt>
+                        <!--label text-->
+                        RSVPs
+                    <!--end dt-->
+                    </dt>
+                    <!--current RSVP count vs total capacity-->
+                    <dd>
+                        <!--count of saved RSVPs out of max seats-->
+                        {{ event.rsvps.count }} / {{ event.capacity }}
+                    <!--end dd-->
+                    </dd>
+                    <!--access rule label-->
+                    <dt>
+                        <!--label text-->
+                        Registration
+                    <!--end dt-->
+                    </dt>
+                    <!--guests allowed or login required-->
+                    <dd>
+                        <!--readable access setting-->
+                        {{ event.get_registration_access_display }}
+                    <!--end dd-->
+                    </dd>
+                <!--end detail list-->
+                </dl>
+            <!--end overview panel-->
+            </section>
+            <!--right panel: static snapshot of what the RSVP form collects based on the saved event settings-->
+            <section class="panel">
+                <!--eyebrow label-->
+                <p class="eyebrow">
+                    <!--eyebrow text-->
+                    SAVED RSVP PREVIEW
+                <!--end eyebrow-->
+                </p>
+                <!--preview heading-->
+                <h2>
+                    <!--heading text-->
+                    Reserve your place
+                <!--end preview heading-->
+                </h2>
+                <!--shows whether attendees need an account or can RSVP as guests-->
+                <p>
+                    <!--check access rule-->
+                    {% if event.registration_access == 'LOGIN_REQUIRED' %}
+                        <!--login required text-->
+                        Sign-in is required.
+                    <!--guest registration allowed-->
+                    {% else %}
+                        <!--guest allowed text-->
+                        No account needed.
+                    <!--end access check-->
+                    {% endif %}
+                <!--end access note-->
+                </p>
+                <!--mock name field (always collected)-->
+                <label>
+                    <!--label text-->
+                    Full name *
+                <!--end label-->
+                </label>
+                <!--disabled preview input-->
+                <input disabled placeholder="Your name">
+                <!--show mock email field only if this event collects email-->
+                {% if event.collect_email %}
+                    <!--mock email label-->
+                    <label>
+                        <!--label text-->
+                        Email *
+                    <!--end label-->
+                    </label>
+                    <!--disabled preview input-->
+                    <input disabled placeholder="you@example.com">
+                <!--end collect_email check-->
+                {% endif %}
+                <!--show mock WhatsApp field and preference note only if this event collects WhatsApp numbers-->
+                {% if event.collect_whatsapp_number %}
+                    <!--mock WhatsApp label-->
+                    <label>
+                        <!--label text-->
+                        WhatsApp number *
+                    <!--end label-->
+                    </label>
+                    <!--disabled preview input-->
+                    <input disabled placeholder="+5926001234">
+                    <!--note showing live WhatsApp/SMS sending is turned off in this  build-->
+                    <p class="help-text">
+                        <!--preference note-->
+                        ☑ Event update preference (optional; live messaging disabled)
+                    <!--end help text-->
+                    </p>
+                <!--end collect_whatsapp check-->
+                {% endif %}
+                <!--show QR notice only if QR confirmation is turned on for this event-->
+                {% if event.qr_confirmation_enabled %}
+                    <!--QR ticket note-->
+                    <p class="notice">
+                        <!--notice text-->
+                        Downloadable QR confirmation included.
+                    <!--end notice-->
+                    </p>
+                <!--end qr check-->
+                {% endif %}
+            <!--end preview panel-->
+            </section>
+        <!--end detail grid-->
+        </div>
+    <!--end container-->
+    </div>
+<!--end content block-->
+{% endblock %}

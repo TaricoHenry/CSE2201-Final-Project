@@ -1,0 +1,140 @@
+<!-- Zakariya Bacchus
+    Summary: Admin page listing all event categories with links to create, edit, or delete them.
+    Note: Categories already referenced by events cannot be deleted and can be marked inactive instead.-->
+<!--pulling in base.html for the shared header, nav bar and footer-->
+{% extends 'base.html' %}
+<!--main content block dropped into base.html-->
+{% block content %}
+    <!--wider page container for the categories table-->
+    <div class="container page-space">
+        <!--top header row with title on the left and Create category button on the right-->
+        <div class="section-heading">
+            <!--title group-->
+            <div>
+                <!--small uppercase label-->
+                <p class="eyebrow">
+                    <!--eyebrow text-->
+                    ADMINISTRATION
+                <!--end eyebrow-->
+                </p>
+                <!--main page heading-->
+                <h1>
+                    <!--heading text-->
+                    Event categories
+                <!--end heading-->
+                </h1>
+            <!--end title group-->
+            </div>
+            <!--button to open the create category form-->
+            <a class="button" href="{% url 'category_create' %}">
+                <!--button label-->
+                Create category
+            <!--end create link-->
+            </a>
+        <!--end section heading-->
+        </div>
+        <!--categories that already have events attached are protected from deletion; admins can mark them inactive instead-->
+        <!--scrollable table container for smaller screens-->
+        <div class="panel table-wrap">
+            <!--categories table-->
+            <table>
+                <!--column headers-->
+                <thead>
+                    <!--header row-->
+                    <tr>
+                        <!--category name column-->
+                        <th>
+                            <!--column title-->
+                            Category
+                        <!--end th-->
+                        </th>
+                        <!--category description column-->
+                        <th>
+                            <!--column title-->
+                            Description
+                        <!--end th-->
+                        </th>
+                        <!--whether organizers can still pick this category for new events-->
+                        <th>
+                            <!--column title-->
+                            Active
+                        <!--end th-->
+                        </th>
+                        <!--edit and delete links column-->
+                        <th>
+                            <!--column title-->
+                            Actions
+                        <!--end th-->
+                        </th>
+                    <!--end header row-->
+                    </tr>
+                <!--end thead-->
+                </thead>
+                <!--table body listing every category-->
+                <tbody>
+                    <!--loop through all categories passed from the view-->
+                    {% for category in categories %}
+                        <!--one category row-->
+                        <tr>
+                            <!--name cell-->
+                            <td>
+                                <!--category name-->
+                                {{ category.name }}
+                            <!--end name cell-->
+                            </td>
+                            <!--description cell-->
+                            <td>
+                                <!--category description-->
+                                {{ category.description }}
+                            <!--end description cell-->
+                            </td>
+                            <!--active status cell-->
+                            <td>
+                                <!--converts True/False to Yes/No-->
+                                {{ category.is_active|yesno:'Yes,No' }}
+                            <!--end active cell-->
+                            </td>
+                            <!--edit and delete links-->
+                            <td>
+                                <!--open category edit form-->
+                                <a href="{% url 'category_edit' category.pk %}">
+                                    <!--link label-->
+                                    Edit
+                                <!--end edit link-->
+                                </a>
+                                <!--separator dot-->
+                                ·
+                                <!--open delete confirmation page for this category-->
+                                <a href="{% url 'category_delete' category.pk %}">
+                                    <!--link label-->
+                                    Delete
+                                <!--end delete link-->
+                                </a>
+                            <!--end actions cell-->
+                            </td>
+                        <!--end category row-->
+                        </tr>
+                    <!--shown when no categories exist yet-->
+                    {% empty %}
+                        <!--empty state row spanning all 4 columns-->
+                        <tr>
+                            <!--full-width message cell-->
+                            <td colspan="4">
+                                <!--empty message-->
+                                No categories yet.
+                            <!--end td-->
+                            </td>
+                        <!--end empty row-->
+                        </tr>
+                    <!--end categories loop-->
+                    {% endfor %}
+                <!--end tbody-->
+                </tbody>
+            <!--end table-->
+            </table>
+        <!--end table wrapper-->
+        </div>
+    <!--end container-->
+    </div>
+<!--end content block-->
+{% endblock %}

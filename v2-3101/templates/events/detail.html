@@ -1,0 +1,232 @@
+<!-- Zakariya Bacchus
+    Summary: Public event detail page showing event info, schedule, venue, remaining seats, and the Reserve button when open.
+    Note: Never exposes registrant lists or attendee contacts; lists required fields and QR availability before booking.-->
+<!--pulling in base.html for the shared header, nav bar and footer-->
+{% extends 'base.html' %}
+<!--set browser tab title to the event's title-->
+{% block title %}
+    {{ event.title }} · UG Events
+{% endblock %}
+<!--main content block dropped into base.html-->
+{% block content %}
+    <!--main page container-->
+    <div class="container page-space">
+        <!--link back to the main event catalog-->
+        <a class="back-link" href="{% url 'catalog' %}">
+            <!--link text-->
+            Back to events
+        <!--end back link-->
+        </a>
+        <!--two-column layout: event story on the left, registration sidebar on the right-->
+        <div class="detail-grid">
+            <!--left column: event details-->
+            <article>
+                <!--event category shown above the title-->
+                <p class="eyebrow">
+                    <!--category name-->
+                    {{ event.category.name }}
+                <!--end eyebrow-->
+                </p>
+                <!--main event heading-->
+                <h1>
+                    <!--event title-->
+                    {{ event.title }}
+                <!--end heading-->
+                </h1>
+                <!--shows who is hosting the event-->
+                <p class="lead">
+                    <!--organizer's full name-->
+                    Hosted by {{ event.organizer.get_full_name }}
+                <!--end lead-->
+                </p>
+                <!--date and venue highlight strip-->
+                <div class="detail-banner">
+                    <!--big day number-->
+                    <span>
+                        <!--day of month (e.g. 05)-->
+                        {{ event.starts_at|date:'d' }}
+                    <!--end day span-->
+                    </span>
+                    <!--month, year, weekday and start time-->
+                    <div>
+                        <!--month and year-->
+                        {{ event.starts_at|date:'F Y' }}
+                        <!--line break between month/year and time-->
+                        <br>
+                        <!--day of week and time-->
+                        {{ event.starts_at|date:'l · g:i a' }}
+                    <!--end date text-->
+                    </div>
+                    <!--venue name highlighted in bold-->
+                    <strong>
+                        <!--event venue-->
+                        {{ event.venue }}
+                    <!--end venue-->
+                    </strong>
+                <!--end detail banner-->
+                </div>
+                <!--section heading for the full writeup-->
+                <h2>
+                    <!--heading text-->
+                    About this event
+                <!--end section heading-->
+                </h2>
+                <!--full event description formatted with paragraph tags-->
+                <div class="prose">
+                    <!--linebreaks converts double newlines into <p> tags and single ones into <br>-->
+                    {{ event.description|linebreaks }}
+                <!--end prose-->
+                </div>
+            <!--end event article-->
+            </article>
+            <!--public detail page only shows seat counts and rules, never registrant names or contacts-->
+            <!--right column: registration info and Reserve button-->
+            <aside class="panel booking-panel">
+                <!--status badge (Published, Cancelled, etc.)-->
+                <span class="badge">
+                    <!--readable status name-->
+                    {{ event.get_status_display }}
+                <!--end badge-->
+                </span>
+                <!--sidebar heading-->
+                <h2>
+                    <!--heading text-->
+                    Event registration
+                <!--end sidebar heading-->
+                </h2>
+                <!--key-value summary list of event logistics-->
+                <dl class="detail-list">
+                    <!--location label-->
+                    <dt>
+                        <!--label text-->
+                        Where
+                    <!--end dt-->
+                    </dt>
+                    <!--location value-->
+                    <dd>
+                        <!--event venue-->
+                        {{ event.venue }}
+                    <!--end dd-->
+                    </dd>
+                    <!--start time label-->
+                    <dt>
+                        <!--label text-->
+                        Starts
+                    <!--end dt-->
+                    </dt>
+                    <!--start time value-->
+                    <dd>
+                        <!--formatted start datetime-->
+                        {{ event.starts_at|date:'j M Y, g:i a' }}
+                    <!--end dd-->
+                    </dd>
+                    <!--end time label-->
+                    <dt>
+                        <!--label text-->
+                        Ends
+                    <!--end dt-->
+                    </dt>
+                    <!--end time value-->
+                    <dd>
+                        <!--formatted end datetime-->
+                        {{ event.ends_at|date:'j M Y, g:i a' }}
+                    <!--end dd-->
+                    </dd>
+                    <!--registration window label-->
+                    <dt>
+                        <!--label text-->
+                        Registration window
+                    <!--end dt-->
+                    </dt>
+                    <!--when signups open and close-->
+                    <dd>
+                        <!--formatted open and close datetimes-->
+                        {{ event.registration_opens_at|date:'j M, g:i a' }} – {{ event.registration_closes_at|date:'j M, g:i a' }}
+                    <!--end dd-->
+                    </dd>
+                    <!--remaining seats label-->
+                    <dt>
+                        <!--label text-->
+                        Available seats
+                    <!--end dt-->
+                    </dt>
+                    <!--live seats left out of total capacity-->
+                    <dd>
+                        <!--remaining seats calculated by the view/model-->
+                        {{ event.remaining_seats }} of {{ event.capacity }}
+                    <!--end dd-->
+                    </dd>
+                    <!--access rule label-->
+                    <dt>
+                        <!--label text-->
+                        Who can RSVP
+                    <!--end dt-->
+                    </dt>
+                    <!--shows whether guests are welcome or login is required-->
+                    <dd>
+                        <!--readable registration access text-->
+                        {{ event.get_registration_access_display }}
+                    <!--end dd-->
+                    </dd>
+                <!--end detail list-->
+                </dl>
+                <!--only show the Reserve button if registration is open AND at least 1 seat is left-->
+                {% if event.registration_is_open and event.remaining_seats %}
+                    <!--takes the user to the RSVP form for this event-->
+                    <a class="button full-width" href="{% url 'register_rsvp' event.pk %}">
+                        <!--button label-->
+                        Reserve my place
+                    <!--end reserve link-->
+                    </a>
+                <!--otherwise explain why registration isn't available-->
+                {% else %}
+                    <!--notice box explaining full or closed status-->
+                    <p class="notice">
+                        <!--if seats hit 0, say fully booked-->
+                        {% if not event.remaining_seats %}
+                            <!--full message-->
+                            This event is fully booked.
+                        <!--otherwise the registration window is closed or event is cancelled-->
+                        {% else %}
+                            <!--closed message-->
+                            Registration is currently closed.
+                        <!--end full check-->
+                        {% endif %}
+                    <!--end notice-->
+                    </p>
+                <!--end registration check-->
+                {% endif %}
+                <!--quick note telling attendees which fields and QR option this event uses before they click Reserve-->
+                <p class="help-text">
+                    <!--name is always required on every RSVP-->
+                    Name required
+                    <!--mention email only if the organizer turned email collection on-->
+                    {% if event.collect_email %}
+                        <!--email note-->
+                        · Email required
+                    <!--end email check-->
+                    {% endif %}
+                    <!--mention WhatsApp only if the organizer turned WhatsApp collection on-->
+                    {% if event.collect_whatsapp_number %}
+                        <!--whatsapp note-->
+                        · WhatsApp number required
+                    <!--end whatsapp check-->
+                    {% endif %}
+                    <!--period at end of required fields list-->
+                    .
+                    <!--mention QR ticket only if enabled for this event-->
+                    {% if event.qr_confirmation_enabled %}
+                        <!--qr note-->
+                        Downloadable QR included.
+                    <!--end qr check-->
+                    {% endif %}
+                <!--end help text-->
+                </p>
+            <!--end booking panel-->
+            </aside>
+        <!--end detail grid-->
+        </div>
+    <!--end container-->
+    </div>
+<!--end content block-->
+{% endblock %}

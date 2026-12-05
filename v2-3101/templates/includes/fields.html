@@ -1,0 +1,85 @@
+<!--Zakariya Bacchus
+    Summary: Reusable partial that renders form-wide errors, labels, inputs, help text, and field errors for any Django form.
+    Note: Renders hidden fields (like anti-replay tokens) without visible rows and allows trusted HTML in help_text for password rules.-->
+<!--show form-wide errors at the top (like wrong login details or capacity errors not tied to one field)-->
+{% if form.non_field_errors %}
+    <!--red alert box for form-level errors-->
+    <div class="error-summary" role="alert">
+        <!--render the non-field error list-->
+        {{ form.non_field_errors }}
+    <!--end error summary-->
+    </div>
+<!--end non-field errors check-->
+{% endif %}
+<!--loop through every field defined on Django's form object-->
+{% for field in form %}
+    <!--hidden fields (like the RSVP anti-double-submit attempt token) shouldn't show a visible row or label-->
+    {% if field.is_hidden %}
+        <!--just output the hidden input directly-->
+        {{ field }}
+    <!--normal visible fields get wrapped in a styled form-field row-->
+    {% else %}
+        <!--add checkbox-field class for checkboxes so the box sits inline next to its label-->
+        <div class="form-field {% if field.field.widget.input_type == 'checkbox' %}checkbox-field{% endif %}">
+            <!--checkboxes put the input inside the label, while text/select inputs put the label above the input-->
+            {% if field.field.widget.input_type == 'checkbox' %}
+                <!--clicking the label toggles the checkbox too-->
+                <label for="{{ field.id_for_label }}">
+                    <!--render the checkbox widget-->
+                    {{ field }}
+                    <!--wrap the label text in a span for styling/alignment-->
+                    <span>
+                        <!--field label text from the Django form-->
+                        {{ field.label }}
+                    <!--end label span-->
+                    </span>
+                <!--end checkbox label-->
+                </label>
+            <!--all other input types (text, email, select, textarea, date/time, etc.)-->
+            {% else %}
+                <!--for= links the label to the input's id for accessibility and click-to-focus-->
+                <label for="{{ field.id_for_label }}">
+                    <!--field label text from the Django form-->
+                    {{ field.label }}
+                    <!--only show the red * star if the Django form marks this field as required-->
+                    {% if field.field.required %}
+                        <!--required asterisk-->
+                        <span class="required" aria-label="required">
+                            <!--star symbol-->
+                            *
+                        <!--end required span-->
+                        </span>
+                    <!--end required check-->
+                    {% endif %}
+                <!--end field label-->
+                </label>
+                <!--render the actual HTML input/select/textarea widget-->
+                {{ field }}
+            <!--end input type check-->
+            {% endif %}
+            <!--show extra helper instructions underneath the input if the form defined help_text-->
+            {% if field.help_text %}
+                <!--help text box-->
+                <div class="help-text">
+                    <!--safe lets Django's built-in password rules render as a readable bullet list-->
+                    {{ field.help_text|safe }}
+                <!--end help text-->
+                </div>
+            <!--end help text check-->
+            {% endif %}
+            <!--show validation errors right under the specific field that failed-->
+            {% if field.errors %}
+                <!--field error alert-->
+                <div class="field-error" role="alert">
+                    <!--render the field's error messages-->
+                    {{ field.errors }}
+                <!--end field error-->
+                </div>
+            <!--end field errors check-->
+            {% endif %}
+        <!--end form-field row-->
+        </div>
+    <!--end visible field block-->
+    {% endif %}
+<!--end form fields loop-->
+{% endfor %}

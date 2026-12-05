@@ -1,0 +1,201 @@
+<!-- Zakariya Bacchus
+    Summary: Public home page with the V1-style yellow welcome banner, three info boxes, search/category/date filters, and event cards.
+    Note: All matching published events appear on one page.-->
+<!--pulling in base.html for the shared header, nav bar and footer-->
+{% extends 'base.html' %}
+<!--needed so we can load the University of Guyana logo with the static tag-->
+{% load static %}
+<!--setting the browser tab title block from base.html-->
+{% block title %}
+    UG Event Portal
+{% endblock %}
+<!--main content block dropped into base.html-->
+{% block content %}
+    <!--same yellow welcome banner layout as the original V1 home page-->
+    <!--hero banner at the top of the home page-->
+    <section class="hero">
+        <!--UG logo image reused from the V1 project assets-->
+        <img src="{% static 'images/UoG_Logo.png' %}" alt="University of Guyana logo" class="hero-logo">
+        <!--main banner title-->
+        <h1>Event Portal</h1>
+        <!--short tagline telling visitors what the portal does-->
+        <p>Find campus events, view the details, and RSVP from one simple page.</p>
+        <!--button that scrolls straight down to the filters and event cards below-->
+        <a class="button" href="#discover">View Events</a>
+        <!--shows how many published events are currently live, using pluralize for event vs events-->
+        <p>{{ published_count }} published event{{ published_count|pluralize }}</p>
+    <!--end hero section-->
+    </section>
+    <!--main discovery area (target of the #discover jump button above)-->
+    <section class="container page-space" id="discover">
+        <!--three plain white info cards matching V1's welcome boxes-->
+        <!--grid holding the three feature summary boxes-->
+        <div class="info-grid">
+            <!--card 1: browsing events-->
+            <div class="panel">
+                <!--card heading-->
+                <h2>Find Events</h2>
+                <!--card text-->
+                <p>Browse approved campus events in one place.</p>
+            <!--end card 1-->
+            </div>
+            <!--card 2: RSVPing-->
+            <div class="panel">
+                <!--card heading-->
+                <h2>RSVP</h2>
+                <!--card text-->
+                <p>Open an event to view its details and reserve your place.</p>
+            <!--end card 2-->
+            </div>
+            <!--card 3: becoming an organizer-->
+            <div class="panel">
+                <!--card heading-->
+                <h2>Organize Events</h2>
+                <!--card text-->
+                <p>Registered users can request organizer access and submit events for approval.</p>
+            <!--end card 3-->
+            </div>
+        <!--end info grid-->
+        </div>
+        <!--heading right above the search filters and event cards-->
+        <h2>Campus Events</h2>
+        <!--GET filter bar for keyword, category, and date range (GET keeps filters shareable in the URL)-->
+        <!--submitting reloads the catalog with query params without modifying any records-->
+        <form method="get" class="filters" aria-label="Filter events">
+            <!--keyword search box-->
+            <div class="search-field">
+                <!--label linked to the search input-->
+                <label for="search">Search events</label>
+                <!--keeps the user's current search text in the box after filtering-->
+                <input id="search" type="search" name="q" placeholder="Title, topic or venue" value="{{ request.GET.q }}">
+            <!--end search field-->
+            </div>
+            <!--category filter dropdown-->
+            <div>
+                <!--label linked to the category select-->
+                <label for="category">Category</label>
+                <!--dropdown of active event categories-->
+                <select id="category" name="category">
+                    <!--default option that doesn't filter by category-->
+                    <option value="">All categories</option>
+                    <!--loop through categories passed from the view-->
+                    {% for category in categories %}
+                        <!--keep the chosen category selected after the page reloads (stringformat:'s' matches URL query strings)-->
+                        <option value="{{ category.pk }}" {% if request.GET.category == category.pk|stringformat:'s' %}selected{% endif %}>
+                            <!--category display name-->
+                            {{ category.name }}
+                        <!--end option-->
+                        </option>
+                    <!--end category loop-->
+                    {% endfor %}
+                <!--end category select-->
+                </select>
+            <!--end category wrapper-->
+            </div>
+            <!--start date filter-->
+            <div>
+                <!--label linked to start date-->
+                <label for="from-date">From</label>
+                <!--browser date picker keeping the selected start date-->
+                <input id="from-date" type="date" name="from" value="{{ request.GET.from }}">
+            <!--end from-date wrapper-->
+            </div>
+            <!--end date filter-->
+            <div>
+                <!--label linked to end date-->
+                <label for="to-date">To</label>
+                <!--browser date picker keeping the selected end date-->
+                <input id="to-date" type="date" name="to" value="{{ request.GET.to }}">
+            <!--end to-date wrapper-->
+            </div>
+            <!--apply filters button-->
+            <button class="button" type="submit">Find events</button>
+            <!--clear all filters and jump straight back down to #discover-->
+            <a class="filter-reset" href="{% url 'catalog' %}#discover">Reset</a>
+        <!--end filter form-->
+        </form>
+        <!--public event cards grid: only published events make it into events-->
+        <!--responsive grid holding each event card-->
+        <div class="event-grid">
+            <!--show every matching event so visitors do not need to click Next-->
+            {% for event in events %}
+                <!--single white card for this event-->
+                <article class="event-card">
+                    <!--small category label at the top of the card-->
+                    <p class="card-meta">{{ event.category.name }}</p>
+                    <!--clickable event title-->
+                    <h3>
+                        <!--link to this event's public detail page-->
+                        <a href="{% url 'event_detail' event.pk event.slug %}">{{ event.title }}</a>
+                    <!--end card heading-->
+                    </h3>
+                    <!--shortened preview of the event description (capped at 18 words so cards stay tidy)-->
+                    <p>{{ event.description|truncatewords:18 }}</p>
+                    <!--event start date and time-->
+                    <p>Date: {{ event.starts_at|date:'j M Y, g:i a' }}</p>
+                    <!--event location-->
+                    <p>Venue: {{ event.venue }}</p>
+                    <!--badge showing whether guests can RSVP directly or have to log in first-->
+                    <p class="badge">
+                        <!--check the event's access rule-->
+                        {% if event.registration_access == 'LOGIN_REQUIRED' %}
+                            <!--login-only badge-->
+                            Login required
+                        <!--otherwise guests can register without an account-->
+                        {% else %}
+                            <!--guest-friendly badge-->
+                            Guests welcome
+                        <!--end access check-->
+                        {% endif %}
+                    <!--end badge-->
+                    </p>
+                    <!--bottom row of the card with live seat/window status and the View Details button-->
+                    <div class="card-footer">
+                        <!--availability text computed by the event model-->
+                        <div>
+                            <!--first check if the event is published and currently inside its registration window-->
+                            {% if event.registration_is_open %}
+                                <!--if open, check whether confirmed RSVPs have reached capacity-->
+                                {% if event.rsvp_total >= event.capacity %}
+                                    <!--full message-->
+                                    Fully booked
+                                <!--still has open seats-->
+                                {% else %}
+                                    <!--open message-->
+                                    Registration open
+                                <!--end capacity check-->
+                                {% endif %}
+                            <!--outside registration window or cancelled/unpublished-->
+                            {% else %}
+                                <!--closed message-->
+                                Registration closed
+                            <!--end open check-->
+                            {% endif %}
+                        <!--end status wrapper-->
+                        </div>
+                        <!--button to open the full event page and RSVP-->
+                        <a class="button" href="{% url 'event_detail' event.pk event.slug %}">View Details</a>
+                    <!--end card footer-->
+                    </div>
+                <!--end event card-->
+                </article>
+            <!--shown when no published events match the current filters-->
+            {% empty %}
+                <!--empty state box-->
+                <div class="empty-state">
+                    <!--empty heading-->
+                    <h3>No events found</h3>
+                    <!--helpful hint-->
+                    <p>Try a different search or check back for new campus events.</p>
+                    <!--quick link to reset filters-->
+                    <a href="{% url 'catalog' %}">Clear filters</a>
+                <!--end empty state-->
+                </div>
+            <!--end event loop-->
+            {% endfor %}
+        <!--end event grid-->
+        </div>
+    <!--end discover section-->
+    </section>
+<!--end content block-->
+{% endblock %}

@@ -1,0 +1,58 @@
+<!-- Zakariya Bacchus
+    Summary: Reusable confirmation screen shown before permanent actions (deleting RSVPs, accounts, categories, drafts, or cancelling events).
+    Note: Nothing is changed on GET; the action only runs after submitting the CSRF-protected POST form.-->
+<!--pulling in base.html for the header, nav bar and footer-->
+{% extends 'base.html' %}
+<!--main content block dropped into base.html-->
+{% block content %}
+    <!--keeping the confirmation card centered and narrow-->
+    <div class="container narrow page-space">
+        <!--nothing actually gets deleted on GET; the user has to click confirm to send the POST-->
+        <!--white bordered card holding the warning and action buttons-->
+        <div class="panel">
+            <!--small uppercase label alerting the user to double-check-->
+            <p class="eyebrow">
+                <!--static confirmation label-->
+                PLEASE CONFIRM
+            <!--end eyebrow-->
+            </p>
+            <!--main question/heading sent from the view-->
+            <h1>
+                <!--showing what action is about to happen-->
+                {{ title }}
+            <!--end heading-->
+            </h1>
+            <!--extra details from the view (like the event title or user email being affected)-->
+            <p class="lead">
+                <!--showing the description string-->
+                {{ description }}
+            <!--end description-->
+            </p>
+            <!--sending POST so accidental page refreshes or link prefetches don't delete anything-->
+            <form method="post">
+                <!--security token Django requires on every POST form-->
+                {% csrf_token %}
+                <!--putting the confirm button and Go back link side by side-->
+                <div class="actions">
+                    <!--red danger button that actually triggers the delete/cancel action-->
+                    <button class="button danger" type="submit">
+                        <!--action button label sent from the view-->
+                        {{ button }}
+                    <!--end confirm button-->
+                    </button>
+                    <!--safe cancel link that takes the user back where they came from without changing anything-->
+                    <a class="button secondary" href="{{ back_url }}">
+                        <!--cancel link text-->
+                        Go back
+                    <!--end go back link-->
+                    </a>
+                <!--end actions-->
+                </div>
+            <!--end confirmation form-->
+            </form>
+        <!--end panel-->
+        </div>
+    <!--end container-->
+    </div>
+<!--end content block-->
+{% endblock %}

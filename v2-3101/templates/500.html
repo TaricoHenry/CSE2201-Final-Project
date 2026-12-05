@@ -1,0 +1,31 @@
+<!-- Zakariya Bacchus
+    Summary: 500 server error fallback page shown when DEBUG is False and an unexpected error occurs.
+    Note: Advises visitors to check saved confirmations or My RSVPs before retrying so they don't double-book.-->
+<!--pulling in base.html so the user stays inside the normal site layout-->
+{% extends 'base.html' %}
+<!--main content block that drops into base.html-->
+{% block content %}
+    <!--keeping the error box centered and narrow-->
+    <div class="container narrow page-space">
+        <!--main heading letting the user know something broke on our side-->
+        <h1>
+            <!--plain error heading-->
+            Something went wrong.
+        <!--end heading-->
+        </h1>
+        <!--helpful note so someone submitting an RSVP doesn't accidentally double-submit-->
+        <p>
+            <!--telling them to check their saved confirmation or My RSVPs first before trying again-->
+            Please try again shortly. If you submitted an RSVP, check your saved confirmation or My RSVPs before submitting again.
+        <!--end explanation-->
+        </p>
+        <!--link back to the main events page-->
+        <a href="{% url 'catalog' %}">
+            <!--link text-->
+            Back to events
+        <!--end link-->
+        </a>
+    <!--end container-->
+    </div>
+<!--end content block-->
+{% endblock %}
